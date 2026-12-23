@@ -80,10 +80,13 @@ export interface PluginManifest {
 }
 
 export type PluginStatus =
-  | "enabled"
   | "disabled"
   | "needs-confirmation"
-  | "invalid";
+  | "invalid"
+  | "starting"
+  | "active"
+  | "stopping"
+  | "crashed";
 
 export interface PluginInfo {
   id: string;
@@ -95,6 +98,8 @@ export interface PluginInfo {
   error?: string;
   manifest: PluginManifest | null;
   capabilities: PluginCapability[];
+  /** Recent runtime log lines captured from the plugin process. */
+  logs: string[];
 }
 
 export interface PluginsSnapshot {

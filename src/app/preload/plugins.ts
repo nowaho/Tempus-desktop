@@ -7,6 +7,10 @@ export const pluginsApi: PluginsApi = {
   reload: () => ipcRenderer.invoke(PLUGIN_CHANNELS.reload),
   setEnabled: (pluginId: string, enabled: boolean) =>
     ipcRenderer.invoke(PLUGIN_CHANNELS.setEnabled, pluginId, enabled),
+  restart: (pluginId: string) =>
+    ipcRenderer.invoke(PLUGIN_CHANNELS.restart, pluginId),
+  setSetting: (pluginId: string, key: string, value: unknown) =>
+    ipcRenderer.invoke(PLUGIN_CHANNELS.setSetting, pluginId, key, value),
   onChanged: (callback: (snapshot: PluginsSnapshot) => void) => {
     // Ask main to subscribe this renderer before listening for events.
     ipcRenderer.send(PLUGIN_CHANNELS.changed);

@@ -1,0 +1,23 @@
+{
+  "id": "log-test",
+  "name": "Log Test",
+  "version": "1.0.0",
+  "description": "Logs completed sessions to the console and shows a small stat.",
+  "apiVersion": 1,
+  "main": "index.js",
+  "capabilities": ["sessions:read"],
+  "contributes": {
+    "views": [
+      { "id": "today", "slot": "overview.widget", "title": "Log Test" }
+    ],
+    "commands": [],
+    "settings": [
+      {
+        "key": "prefix",
+        "type": "string",
+        "label": "Log prefix",
+        "default": "[log-test]"
+      }
+    ]
+  }
+}

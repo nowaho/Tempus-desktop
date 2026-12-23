@@ -13,7 +13,10 @@ export default defineConfig({
     build: {
       outDir: fromDesktop("dist-electron/app/main"),
       rolldownOptions: {
-        input: fromDesktop("src/app/main/index.ts"),
+        input: {
+          index: fromDesktop("src/app/main/index.ts"),
+          "plugin-host": fromDesktop("src/app/main/plugin-host.ts"),
+        },
       },
     },
     resolve: {

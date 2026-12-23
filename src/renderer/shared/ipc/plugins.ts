@@ -5,5 +5,8 @@ export const pluginsApi: PluginsApi = {
   reload: () => window.electron.plugins.reload(),
   setEnabled: (pluginId, enabled) =>
     window.electron.plugins.setEnabled(pluginId, enabled),
+  restart: (pluginId) => window.electron.plugins.restart(pluginId),
+  setSetting: (pluginId, key, value) =>
+    window.electron.plugins.setSetting(pluginId, key, value),
   onChanged: (callback) => window.electron.plugins.onChanged(callback),
 };

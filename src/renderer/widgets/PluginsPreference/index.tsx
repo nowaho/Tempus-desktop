@@ -19,10 +19,25 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function isEnabledStatus(status: PluginStatus): boolean {
+  return (
+    status === "starting" ||
+    status === "active" ||
+    status === "stopping" ||
+    status === "crashed"
+  );
+}
+
 function statusLabel(status: PluginStatus): string {
   switch (status) {
-    case "enabled":
-      return "Enabled";
+    case "starting":
+      return "Starting";
+    case "active":
+      return "Active";
+    case "stopping":
+      return "Stopping";
+    case "crashed":
+      return "Crashed";
     case "needs-confirmation":
       return "Needs confirmation";
     case "invalid":
@@ -34,8 +49,13 @@ function statusLabel(status: PluginStatus): string {
 
 function statusClass(status: PluginStatus): string {
   switch (status) {
-    case "enabled":
+    case "active":
       return "border-emerald-500/40 text-emerald-400";
+    case "starting":
+    case "stopping":
+      return "border-sky-500/40 text-sky-400";
+    case "crashed":
+      return "border-destructive/40 text-destructive";
     case "needs-confirmation":
       return "border-yellow-500/40 text-yellow-400";
     case "invalid":
@@ -49,12 +69,16 @@ function PluginRow({
   plugin,
   busy,
   onToggle,
+  onRestart,
 }: {
   plugin: PluginInfo;
   busy: boolean;
   onToggle: (plugin: PluginInfo) => void;
+  onRestart: (plugin: PluginInfo) => void;
 }) {
-  const canToggle = plugin.status !== "invalid";
+  const isInvalid = plugin.status === "invalid";
+  const enabled = isEnabledStatus(plugin.status);
+  const canRestart = plugin.status === "crashed" && plugin.manifest !== null;
   const enableLabel =
     plugin.status === "needs-confirmation" ? "Confirm" : "Enable";
 
@@ -84,24 +108,57 @@ function PluginRow({
             </p>
           )}
         </div>
-        {canToggle && (
-          <Button
-            variant={plugin.status === "enabled" ? "outline" : "default"}
-            size="sm"
-            disabled={busy}
-            onClick={() => onToggle(plugin)}
-          >
-            {busy
-              ? "Working..."
-              : plugin.status === "enabled"
-                ? "Disable"
-                : enableLabel}
-          </Button>
+        {!isInvalid && (
+          <div className="flex shrink-0 items-center gap-2">
+            {canRestart && (
+              <Button
+                variant="default"
+                size="sm"
+                disabled={busy}
+                onClick={() => onRestart(plugin)}
+              >
+                {busy ? "Working..." : "Restart"}
+              </Button>
+            )}
+            <Button
+              variant={enabled ? "outline" : "default"}
+              size="sm"
+              disabled={busy}
+              onClick={() => onToggle(plugin)}
+            >
+              {busy && !canRestart
+                ? "Working..."
+                : enabled
+                  ? "Disable"
+                  : enableLabel}
+            </Button>
+          </div>
         )}
       </div>
 
       {plugin.status === "invalid" && plugin.error && (
         <p className="break-words text-sm text-destructive">{plugin.error}</p>
+      )}
+      {plugin.status === "crashed" && (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3">
+          <p className="text-xs font-semibold text-destructive">Crash log</p>
+          <p className="mt-1 break-words font-mono text-xs text-destructive">
+            {plugin.error ?? "Plugin process exited unexpectedly"}
+          </p>
+        </div>
+      )}
+      {plugin.logs.length > 0 && (
+        <details
+          open={plugin.status === "crashed"}
+          className="rounded-xl border border-border bg-background/40 p-3"
+        >
+          <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
+            Plugin log ({plugin.logs.length})
+          </summary>
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
+            {plugin.logs.slice(-50).join("\n")}
+          </pre>
+        </details>
       )}
       {plugin.status === "needs-confirmation" && (
         <p className="text-sm text-yellow-400">
@@ -140,7 +197,10 @@ export function PluginsPreference() {
   const [snapshot, setSnapshot] = useState<PluginsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<{
+    id: string;
+    action: "toggle" | "restart";
+  } | null>(null);
   const [pendingPlugin, setPendingPlugin] = useState<PluginInfo | null>(null);
 
   useEffect(() => {
@@ -181,7 +241,7 @@ export function PluginsPreference() {
     pluginId: string,
     enabled: boolean,
   ): Promise<boolean> {
-    setBusyId(pluginId);
+    setBusy({ id: pluginId, action: "toggle" });
     setError(null);
     try {
       setSnapshot(await pluginsApi.setEnabled(pluginId, enabled));
@@ -190,12 +250,24 @@ export function PluginsPreference() {
       setError(errorMessage(updateError));
       return false;
     } finally {
-      setBusyId(null);
+      setBusy(null);
+    }
+  }
+
+  async function handleRestart(plugin: PluginInfo) {
+    setBusy({ id: plugin.id, action: "restart" });
+    setError(null);
+    try {
+      setSnapshot(await pluginsApi.restart(plugin.id));
+    } catch (restartError) {
+      setError(errorMessage(restartError));
+    } finally {
+      setBusy(null);
     }
   }
 
   function handleToggle(plugin: PluginInfo) {
-    if (plugin.status === "enabled") {
+    if (isEnabledStatus(plugin.status)) {
       void updateEnabled(plugin.id, false);
     } else {
       setPendingPlugin(plugin);
@@ -251,8 +323,9 @@ export function PluginsPreference() {
             <PluginRow
               key={plugin.id}
               plugin={plugin}
-              busy={busyId === plugin.id}
+              busy={busy?.id === plugin.id}
               onToggle={handleToggle}
+              onRestart={(item) => void handleRestart(item)}
             />
           ))}
         </ul>
@@ -314,10 +387,10 @@ export function PluginsPreference() {
                 </Button>
                 <Button
                   size="sm"
-                  disabled={busyId === pendingPlugin.id}
+                  disabled={busy?.id === pendingPlugin.id}
                   onClick={() => void handleConfirmEnable()}
                 >
-                  {busyId === pendingPlugin.id
+                  {busy?.id === pendingPlugin.id
                     ? "Enabling..."
                     : pendingPlugin.status === "needs-confirmation"
                       ? "Confirm and enable"

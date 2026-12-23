@@ -1,5 +1,8 @@
 import { app, BrowserWindow } from "electron";
-import { initializePluginManager } from "#/features/plugin-manager";
+import {
+  initializePluginManager,
+  shutdownPlugins,
+} from "#/features/plugin-manager";
 import { getBackgroundMcpEnabled, startMcpServer } from "#/mcp/server";
 import { registerEventLogger } from "#/shared/events";
 import { closeDb } from "#/shared/db";
@@ -53,6 +56,7 @@ function registerPrimaryInstanceLifecycle(): void {
   });
 
   app.on("will-quit", () => {
+    shutdownPlugins();
     closeDb();
     deleteDevelopmentDatabase();
   });

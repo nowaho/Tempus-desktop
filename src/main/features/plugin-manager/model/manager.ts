@@ -5,6 +5,7 @@ import type {
   PluginInfo,
   PluginManifest,
   PluginsSnapshot,
+  PluginSettingValue,
   PluginStatus,
 } from "shared/plugins/types";
 import { publish } from "#/shared/db/change-emitter";
@@ -16,8 +17,63 @@ import {
   writePluginState,
 } from "./storage";
 
+export type PluginRuntimeStatus =
+  | "starting"
+  | "active"
+  | "stopping"
+  | "crashed";
+
+interface RuntimePluginState {
+  status: PluginRuntimeStatus;
+  error?: string;
+}
+
 let cachedSnapshot: PluginsSnapshot | null = null;
 const fingerprints = new Map<string, string>();
+const runtimeStates = new Map<string, RuntimePluginState>();
+const pluginLogs = new Map<string, string[]>();
+const MAX_PLUGIN_LOG_LINES = 200;
+
+function logBufferFor(pluginId: string): string[] {
+  let logs = pluginLogs.get(pluginId);
+  if (!logs) {
+    logs = [];
+    pluginLogs.set(pluginId, logs);
+  }
+  return logs;
+}
+
+export function appendPluginLog(
+  pluginId: string,
+  level: string,
+  message: string,
+): void {
+  const logs = logBufferFor(pluginId);
+  const timestamp = new Date().toLocaleTimeString("en-GB", {
+    hour12: false,
+  });
+  logs.push(`[${timestamp}] [${level}] ${message}`);
+  if (logs.length > MAX_PLUGIN_LOG_LINES) {
+    logs.splice(0, logs.length - MAX_PLUGIN_LOG_LINES);
+  }
+
+  const plugin = cachedSnapshot?.plugins.find((item) => item.id === pluginId);
+  if (plugin) {
+    plugin.logs = logs;
+    publishPluginsSnapshot();
+  }
+}
+
+export function clearPluginLogs(pluginId: string): void {
+  const logs: string[] = [];
+  pluginLogs.set(pluginId, logs);
+  const plugin = cachedSnapshot?.plugins.find((item) => item.id === pluginId);
+  if (plugin) plugin.logs = logs;
+}
+
+export function clearAllPluginLogs(): void {
+  pluginLogs.clear();
+}
 
 function invalidPluginInfo(
   folder: string,
@@ -33,6 +89,7 @@ function invalidPluginInfo(
     error,
     manifest: null,
     capabilities: [],
+    logs: logBufferFor(folder),
   };
 }
 
@@ -67,6 +124,7 @@ function readPluginPackage(dir: string): {
 
 /**
  * Scan the plugins folder, validate manifests, and reconcile persisted state.
+ * Runtime statuses from the host are layered over the persisted enabled state.
  */
 function scanPlugins(): PluginsSnapshot {
   const pluginsDir = getPluginsDir();
@@ -118,10 +176,17 @@ function scanPlugins(): PluginsSnapshot {
 
     const existing = state[manifest.id];
     let status: PluginStatus;
+    let error: string | undefined;
 
     if (existing?.enabled) {
       if (existing.approvedFingerprint === fingerprint) {
-        status = "enabled";
+        const runtime = runtimeStates.get(manifest.id);
+        if (runtime) {
+          status = runtime.status;
+          error = runtime.error;
+        } else {
+          status = "starting";
+        }
       } else {
         state[manifest.id] = {
           ...existing,
@@ -129,11 +194,14 @@ function scanPlugins(): PluginsSnapshot {
           needsConfirmation: true,
         };
         stateChanged = true;
+        runtimeStates.delete(manifest.id);
         status = "needs-confirmation";
       }
     } else if (existing?.needsConfirmation) {
+      runtimeStates.delete(manifest.id);
       status = "needs-confirmation";
     } else {
+      runtimeStates.delete(manifest.id);
       status = "disabled";
     }
 
@@ -148,9 +216,18 @@ function scanPlugins(): PluginsSnapshot {
         : {}),
       dir,
       status,
+      ...(error !== undefined ? { error } : {}),
       manifest,
       capabilities: manifest.capabilities,
+      logs: logBufferFor(manifest.id),
     });
+  }
+
+  for (const pluginId of [...runtimeStates.keys()]) {
+    if (!seenIds.has(pluginId)) runtimeStates.delete(pluginId);
+  }
+  for (const pluginId of [...pluginLogs.keys()]) {
+    if (!seenIds.has(pluginId)) pluginLogs.delete(pluginId);
   }
 
   if (stateChanged) writePluginState(state);
@@ -165,6 +242,7 @@ function scanPlugins(): PluginsSnapshot {
 }
 
 export function initializePluginManager(): PluginsSnapshot {
+  runtimeStates.clear();
   return scanPlugins();
 }
 
@@ -178,8 +256,40 @@ export function getPluginInfo(pluginId: string): PluginInfo | null {
   );
 }
 
-export function reloadPlugins(): PluginsSnapshot {
+export function reloadPluginScan(): PluginsSnapshot {
   return scanPlugins();
+}
+
+export function clearRuntimeStates(): void {
+  runtimeStates.clear();
+}
+
+export function clearPluginRuntimeStatus(pluginId: string): void {
+  runtimeStates.delete(pluginId);
+}
+
+export function setPluginRuntimeStatus(
+  pluginId: string,
+  status: PluginRuntimeStatus,
+  error?: string,
+): PluginsSnapshot {
+  const snapshot = cachedSnapshot ?? scanPlugins();
+  const plugin = snapshot.plugins.find((item) => item.id === pluginId);
+  if (!plugin) return snapshot;
+
+  runtimeStates.set(
+    pluginId,
+    error !== undefined ? { status, error } : { status },
+  );
+  plugin.status = status;
+  if (error !== undefined) {
+    plugin.error = error;
+  } else {
+    delete plugin.error;
+  }
+
+  publish(PLUGIN_CHANNELS.changed, snapshot);
+  return snapshot;
 }
 
 export function publishPluginsSnapshot(
@@ -194,7 +304,7 @@ export function isPluginEnabledInState(pluginId: string): boolean {
   return Boolean(readPluginState()[pluginId]?.enabled);
 }
 
-export function setPluginEnabled(
+export function setPluginEnabledState(
   pluginId: string,
   enabled: boolean,
 ): PluginsSnapshot {
@@ -229,5 +339,91 @@ export function setPluginEnabled(
   }
 
   writePluginState(state);
+  runtimeStates.delete(pluginId);
   return scanPlugins();
+}
+
+function assertValidSettingValue(
+  pluginId: string,
+  key: string,
+  type: "number" | "string" | "boolean",
+  value: unknown,
+): PluginSettingValue {
+  if (type === "number") {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(
+        `Setting "${key}" of plugin "${pluginId}" must be a finite number`,
+      );
+    }
+    return value;
+  }
+  if (type === "boolean") {
+    if (typeof value !== "boolean") {
+      throw new Error(
+        `Setting "${key}" of plugin "${pluginId}" must be a boolean`,
+      );
+    }
+    return value;
+  }
+  if (typeof value !== "string") {
+    throw new Error(
+      `Setting "${key}" of plugin "${pluginId}" must be a string`,
+    );
+  }
+  return value;
+}
+
+export function getPluginSettingValue(pluginId: string, key: string): unknown {
+  const plugin = getPluginInfo(pluginId);
+  if (!plugin?.manifest) {
+    throw new Error(`Plugin "${pluginId}" is not available`);
+  }
+
+  const definition = plugin.manifest.contributes.settings.find(
+    (setting) => setting.key === key,
+  );
+  if (!definition) {
+    throw new Error(`Plugin "${pluginId}" has no setting "${key}"`);
+  }
+
+  const stored = readPluginState()[pluginId]?.settings;
+  if (stored && Object.prototype.hasOwnProperty.call(stored, key)) {
+    return stored[key];
+  }
+  return definition.default;
+}
+
+export function setPluginSettingValue(
+  pluginId: string,
+  key: string,
+  value: unknown,
+): void {
+  const plugin = getPluginInfo(pluginId);
+  if (!plugin?.manifest) {
+    throw new Error(`Plugin "${pluginId}" is not available`);
+  }
+
+  const definition = plugin.manifest.contributes.settings.find(
+    (setting) => setting.key === key,
+  );
+  if (!definition) {
+    throw new Error(`Plugin "${pluginId}" has no setting "${key}"`);
+  }
+
+  const validated = assertValidSettingValue(
+    pluginId,
+    key,
+    definition.type,
+    value,
+  );
+
+  const state = readPluginState();
+  state[pluginId] = {
+    ...state[pluginId],
+    settings: {
+      ...state[pluginId]?.settings,
+      [key]: validated,
+    },
+  };
+  writePluginState(state);
 }
