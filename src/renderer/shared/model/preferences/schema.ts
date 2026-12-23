@@ -90,6 +90,8 @@ const timerWindowSchema = z.object({
     36,
   ),
   resizeToText: z.catch(z.boolean(), true),
+  backgroundColor: z.catch(z.string(), ""),
+  fontColor: z.catch(z.string(), ""),
 });
 
 const mcpPreferencesSchema = z.object({

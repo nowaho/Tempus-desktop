@@ -15,6 +15,8 @@ export function TimerWindow() {
   const { isPinned } = useWindowState();
   const [textSize] = usePreference("timerWindow", "textSize");
   const [resizeToText] = usePreference("timerWindow", "resizeToText");
+  const [backgroundColor] = usePreference("timerWindow", "backgroundColor");
+  const [fontColor] = usePreference("timerWindow", "fontColor");
   const textRef = useRef<HTMLParagraphElement>(null);
   const pinLabel = isPinned ? "Unpin" : "Pin on top";
   const PinIcon = isPinned ? PinOff : Pin;
@@ -40,10 +42,16 @@ export function TimerWindow() {
   }, [textSize, resizeToText]);
 
   return (
-    <div className="app-drag group relative flex h-screen w-screen select-none items-center justify-center overflow-hidden bg-surface text-foreground">
+    <div
+      style={{ backgroundColor: backgroundColor || undefined }}
+      className="app-drag group relative flex h-screen w-screen select-none items-center justify-center overflow-hidden bg-surface text-foreground"
+    >
       <p
         ref={textRef}
-        style={{ fontSize: `${textSize}px` }}
+        style={{
+          fontSize: `${textSize}px`,
+          color: fontColor || undefined,
+        }}
         className="pointer-events-none w-fit whitespace-nowrap font-bold leading-none tabular-nums"
       >
         {formatTime(seconds)}
