@@ -16,6 +16,7 @@ import {
   sessionFocusMsSql,
 } from "#/shared/db";
 import { publish } from "#/shared/db/change-emitter";
+import { emitAppEvent } from "#/shared/events";
 import { DB_CHANNELS } from "shared/ipc/db";
 
 interface ActivityRow {
@@ -181,6 +182,7 @@ export function createActivity(dto: CreateActivityDto): ActivityRecord {
 
   const record = getActivityById(id)!;
   publish(DB_CHANNELS.activities.changed, record);
+  emitAppEvent("activity.created", record);
   return record;
 }
 
@@ -216,7 +218,10 @@ export function updateActivity(
   });
 
   const record = getActivityById(id);
-  if (record) publish(DB_CHANNELS.activities.changed, record);
+  if (record) {
+    publish(DB_CHANNELS.activities.changed, record);
+    emitAppEvent("activity.updated", record);
+  }
   return record;
 }
 
@@ -226,6 +231,7 @@ export function deleteActivity(id: string): boolean {
   const result = db.prepare("DELETE FROM activities WHERE id = ?").run(id);
   if (result.changes > 0 && record) {
     publish(DB_CHANNELS.activities.changed, record);
+    emitAppEvent("activity.deleted", record);
   }
   return result.changes > 0;
 }

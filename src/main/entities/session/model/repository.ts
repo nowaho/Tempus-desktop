@@ -19,6 +19,7 @@ import {
   sessionFocusMsSql,
 } from "#/shared/db";
 import { publish } from "#/shared/db/change-emitter";
+import { emitAppEvent } from "#/shared/events";
 import { DB_CHANNELS } from "shared/ipc/db";
 
 interface SessionJoinedRow {
@@ -383,6 +384,12 @@ export function createSession(dto: CreateSessionDto): SessionRecord {
   if (record.pauses.length > 0) {
     publish(DB_CHANNELS.pauses.changed, record);
   }
+  emitAppEvent("session.created", record);
+  if (record.endedAt !== null) {
+    emitAppEvent("session.completed", record);
+  } else if (isSessionPaused(record)) {
+    emitAppEvent("session.paused", record);
+  }
   return record;
 }
 
@@ -450,6 +457,18 @@ export function updateSession(
     if (pausesChanged(existing.pauses, record.pauses)) {
       publish(DB_CHANNELS.pauses.changed, record);
     }
+    emitAppEvent("session.updated", record);
+    if (existing.endedAt === null && record.endedAt !== null) {
+      emitAppEvent("session.completed", record);
+    } else if (existing.endedAt === null && record.endedAt === null) {
+      const wasPaused = isSessionPaused(existing);
+      const isPaused = isSessionPaused(record);
+      if (!wasPaused && isPaused) {
+        emitAppEvent("session.paused", record);
+      } else if (wasPaused && !isPaused) {
+        emitAppEvent("session.resumed", record);
+      }
+    }
   }
   return record;
 }
@@ -463,6 +482,11 @@ export function deleteSession(id: string): boolean {
     if (record.pauses.length > 0) {
       publish(DB_CHANNELS.pauses.changed, record);
     }
+    emitAppEvent("session.deleted", record);
   }
   return result.changes > 0;
+}
+
+function isSessionPaused(record: SessionRecord): boolean {
+  return record.pauses.some((pause) => pause.endedAt === null);
 }

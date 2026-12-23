@@ -1,0 +1,103 @@
+export const PLUGIN_API_VERSION = 1 as const;
+
+export const PLUGIN_CAPABILITIES = [
+  "sessions:read",
+  "sessions:write",
+  "pauses:write",
+  "activities:read",
+  "activities:write",
+] as const;
+
+export type PluginCapability = (typeof PLUGIN_CAPABILITIES)[number];
+
+export interface PluginCapabilityInfo {
+  title: string;
+  description: string;
+}
+
+export const PLUGIN_CAPABILITY_INFO: Record<
+  PluginCapability,
+  PluginCapabilityInfo
+> = {
+  "sessions:read": {
+    title: "Read sessions",
+    description: "List sessions and inspect their details and pauses.",
+  },
+  "sessions:write": {
+    title: "Manage sessions",
+    description: "Create, update, and delete sessions.",
+  },
+  "pauses:write": {
+    title: "Manage pauses",
+    description: "Start and stop pauses on sessions.",
+  },
+  "activities:read": {
+    title: "Read activities",
+    description: "List activities and inspect their details.",
+  },
+  "activities:write": {
+    title: "Manage activities",
+    description: "Create, update, and delete activities.",
+  },
+};
+
+export type PluginSettingValue = number | string | boolean;
+
+export interface PluginSettingDefinition {
+  key: string;
+  type: "number" | "string" | "boolean";
+  label: string;
+  description?: string;
+  default?: PluginSettingValue;
+}
+
+export interface PluginViewContribution {
+  id: string;
+  slot: string;
+  title?: string;
+}
+
+export interface PluginCommandContribution {
+  id: string;
+  title: string;
+}
+
+export interface PluginContributes {
+  views: PluginViewContribution[];
+  commands: PluginCommandContribution[];
+  settings: PluginSettingDefinition[];
+}
+
+export interface PluginManifest {
+  id: string;
+  name: string;
+  version: string;
+  description?: string;
+  apiVersion: number;
+  main: string;
+  capabilities: PluginCapability[];
+  contributes: PluginContributes;
+}
+
+export type PluginStatus =
+  | "enabled"
+  | "disabled"
+  | "needs-confirmation"
+  | "invalid";
+
+export interface PluginInfo {
+  id: string;
+  name: string;
+  version: string;
+  description?: string;
+  dir: string;
+  status: PluginStatus;
+  error?: string;
+  manifest: PluginManifest | null;
+  capabilities: PluginCapability[];
+}
+
+export interface PluginsSnapshot {
+  pluginsDir: string;
+  plugins: PluginInfo[];
+}

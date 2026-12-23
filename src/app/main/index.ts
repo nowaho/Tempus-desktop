@@ -1,5 +1,7 @@
 import { app, BrowserWindow } from "electron";
+import { initializePluginManager } from "#/features/plugin-manager";
 import { getBackgroundMcpEnabled, startMcpServer } from "#/mcp/server";
+import { registerEventLogger } from "#/shared/events";
 import { closeDb } from "#/shared/db";
 import { seedDatabase } from "#/shared/db/seed";
 import { deleteDevelopmentDatabase } from "./development-database";
@@ -28,6 +30,7 @@ import { openMainWindow } from "./main-window";
 /** Register everything that only the primary instance is allowed to own. */
 function registerPrimaryInstanceLifecycle(): void {
   registerIpcHandlers();
+  registerEventLogger();
 
   // A second launch exits immediately, but Electron notifies the primary
   // instance. Reopen/focus its window so the user still sees the app.
@@ -63,6 +66,7 @@ if (!app.requestSingleInstanceLock()) {
 
   void app.whenReady().then(() => {
     seedDatabase();
+    initializePluginManager();
     startMcpServer();
     openMainWindow();
   });
