@@ -1,6 +1,7 @@
 import { ipcRenderer, type IpcRendererEvent } from "electron";
 import { PLUGIN_CHANNELS, type PluginsApi } from "shared/ipc/plugins";
-import type { PluginsSnapshot } from "shared/plugins/types";
+import type { PluginActionRequest, PluginsSnapshot } from "shared/plugins/types";
+import type { PluginContributions } from "shared/plugins/ui";
 
 export const pluginsApi: PluginsApi = {
   list: () => ipcRenderer.invoke(PLUGIN_CHANNELS.list),
@@ -23,4 +24,20 @@ export const pluginsApi: PluginsApi = {
       ipcRenderer.removeListener(PLUGIN_CHANNELS.changed, listener);
     };
   },
+  getContributions: () =>
+    ipcRenderer.invoke(PLUGIN_CHANNELS.getContributions),
+  onViewChanged: (callback: (contributions: PluginContributions) => void) => {
+    // Ask main to subscribe this renderer before listening for view updates.
+    ipcRenderer.send(PLUGIN_CHANNELS.viewChanged);
+    const listener = (
+      _event: IpcRendererEvent,
+      contributions: PluginContributions,
+    ) => callback(contributions);
+    ipcRenderer.on(PLUGIN_CHANNELS.viewChanged, listener);
+    return () => {
+      ipcRenderer.removeListener(PLUGIN_CHANNELS.viewChanged, listener);
+    };
+  },
+  dispatchAction: (request: PluginActionRequest) =>
+    ipcRenderer.invoke(PLUGIN_CHANNELS.action, request),
 };

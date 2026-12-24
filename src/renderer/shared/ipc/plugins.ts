@@ -9,4 +9,8 @@ export const pluginsApi: PluginsApi = {
   setSetting: (pluginId, key, value) =>
     window.electron.plugins.setSetting(pluginId, key, value),
   onChanged: (callback) => window.electron.plugins.onChanged(callback),
+  getContributions: () => window.electron.plugins.getContributions(),
+  onViewChanged: (callback) =>
+    window.electron.plugins.onViewChanged(callback),
+  dispatchAction: (request) => window.electron.plugins.dispatchAction(request),
 };

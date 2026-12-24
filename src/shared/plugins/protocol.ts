@@ -35,6 +35,12 @@ export interface CommandExecuteParams {
   args: unknown;
 }
 
+export interface ActionExecuteParams {
+  actionId: string;
+  values?: Record<string, unknown>;
+  payload?: unknown;
+}
+
 export interface CommandHandleParams {
   commandId: string;
 }

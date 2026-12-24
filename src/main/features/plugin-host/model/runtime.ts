@@ -2,6 +2,7 @@ import { pathToFileURL } from "node:url";
 import { format } from "node:util";
 import type {
   AppEventType,
+  PluginAction,
   PluginContext,
   PluginDefinition,
   PluginSettingValue,
@@ -47,6 +48,7 @@ let nextRequestId = 1;
 
 type EventHandler = (payload: unknown) => unknown | Promise<unknown>;
 type CommandHandler = (args: unknown) => unknown | Promise<unknown>;
+type ActionHandler = (action: PluginAction) => unknown | Promise<unknown>;
 type SettingsHandler = (
   key: string,
   value: PluginSettingValue,
@@ -56,6 +58,7 @@ let plugin: PluginDefinition | null = null;
 let running = false;
 let eventHandlers = new Map<AppEventType, Set<EventHandler>>();
 let commandHandlers = new Map<string, CommandHandler>();
+let actionHandlers = new Map<string, ActionHandler>();
 let settingsHandlers = new Set<SettingsHandler>();
 
 function errorMessage(error: unknown): string {
@@ -115,6 +118,7 @@ function notifyMain(method: string, params: unknown): void {
 function resetPluginState(): void {
   eventHandlers = new Map();
   commandHandlers = new Map();
+  actionHandlers = new Map();
   settingsHandlers = new Set();
   plugin = null;
   running = false;
@@ -137,6 +141,14 @@ function createContext(): PluginContext {
       handle(commandId, handler) {
         commandHandlers.set(commandId, handler as CommandHandler);
         notifyMain("commands.handle", { commandId });
+      },
+    },
+    actions: {
+      on(actionId, handler) {
+        if (typeof actionId !== "string" || actionId.length === 0) {
+          throw new Error("Action id must be a non-empty string");
+        }
+        actionHandlers.set(actionId, handler as ActionHandler);
       },
     },
     settings: {
@@ -278,6 +290,34 @@ async function handleCommandExecute(params: unknown): Promise<unknown> {
   return handler(input.args ?? null);
 }
 
+async function handleActionExecute(params: unknown): Promise<unknown> {
+  const input = asRecord(params);
+  const actionId = input.actionId;
+  if (typeof actionId !== "string" || actionId.length === 0) {
+    throw new Error("Action id must be a non-empty string");
+  }
+  const handler = actionHandlers.get(actionId);
+  if (!handler) {
+    throw new Error(`Action "${actionId}" is not handled by the plugin`);
+  }
+  if (
+    input.values !== undefined &&
+    (input.values === null ||
+      typeof input.values !== "object" ||
+      Array.isArray(input.values))
+  ) {
+    throw new Error("Action values must be an object");
+  }
+  const action: PluginAction = {
+    actionId,
+    ...(input.values !== undefined
+      ? { values: input.values as Record<string, unknown> }
+      : {}),
+    ...(input.payload !== undefined ? { payload: input.payload } : {}),
+  };
+  return handler(action);
+}
+
 async function handleSettingsChanged(params: unknown): Promise<{ ok: true }> {
   if (!running) return { ok: true };
   const input = asRecord(params) as Partial<SettingsChangedParams> & Record<string, unknown>;
@@ -309,6 +349,8 @@ function handleHostRequest(
       return handleEventDispatch(params);
     case "commands.execute":
       return handleCommandExecute(params);
+    case "actions.execute":
+      return handleActionExecute(params);
     case "settings.changed":
       return handleSettingsChanged(params);
     default:

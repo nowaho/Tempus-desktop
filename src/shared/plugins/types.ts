@@ -106,3 +106,11 @@ export interface PluginsSnapshot {
   pluginsDir: string;
   plugins: PluginInfo[];
 }
+
+/** Request sent by renderer when the user interacts with a plugin block. */
+export interface PluginActionRequest {
+  pluginId: string;
+  actionId: string;
+  values?: Record<string, unknown>;
+  payload?: unknown;
+}

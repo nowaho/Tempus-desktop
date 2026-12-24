@@ -1,4 +1,5 @@
 import { ActivityPlan } from "@/widgets/ActivityPlan";
+import { PluginViewSlot } from "@/widgets/PluginViews";
 import { WeeklyResult } from "@/widgets/WeeklyResult";
 import { SessionTableWidget } from "@/widgets/SessionTableWidget";
 import { StatsHeader, MiniFocusTimer } from "./index";
@@ -27,6 +28,7 @@ function OverviewPage() {
         />
         <WeeklyResult className="rounded-[24px] border border-border bg-surface p-5 sm:p-[30px] min-w-0 flex-1" />
       </div>
+      <PluginViewSlot slot="overview.widget" />
     </motion.main>
   )
 }

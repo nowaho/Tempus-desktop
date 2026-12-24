@@ -197,8 +197,13 @@ export interface UiProgressProps {
   hint?: string;
 }
 
+export interface UiChartPoint {
+  label: string;
+  value: number;
+}
+
 export interface UiChartProps {
-  data: unknown;
+  data: UiChartPoint[];
   kind?: "line" | "bar";
   label?: string;
 }
@@ -252,7 +257,10 @@ export const ui = {
 /** Action payloads are produced by Tempus when a user interacts with a block. */
 export interface PluginAction {
   actionId: string;
+  /** Values submitted by a form block. */
   values?: Record<string, unknown>;
+  /** Optional static payload declared on a button block. */
+  payload?: unknown;
 }
 
 export interface PluginContext {
@@ -266,6 +274,13 @@ export interface PluginContext {
     handle(
       commandId: string,
       handler: (args: unknown) => unknown | Promise<unknown>,
+    ): void;
+  };
+  actions: {
+    /** Handle an action emitted by a button or form block. */
+    on(
+      actionId: string,
+      handler: (action: PluginAction) => unknown | Promise<unknown>,
     ): void;
   };
   settings: {

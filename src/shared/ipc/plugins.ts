@@ -1,4 +1,5 @@
-import type { PluginsSnapshot } from "../plugins/types";
+import type { PluginActionRequest, PluginsSnapshot } from "../plugins/types";
+import type { PluginContributions } from "../plugins/ui";
 
 export const PLUGIN_CHANNELS = {
   list: "plugins:list",
@@ -7,6 +8,9 @@ export const PLUGIN_CHANNELS = {
   restart: "plugins:restart",
   setSetting: "plugins:setSetting",
   changed: "plugins:changed",
+  getContributions: "plugins:get-contributions",
+  viewChanged: "plugins:view-changed",
+  action: "plugins:action",
 } as const;
 
 export interface PluginsApi {
@@ -23,4 +27,9 @@ export interface PluginsApi {
     value: unknown,
   ) => Promise<PluginsSnapshot>;
   onChanged: (callback: (snapshot: PluginsSnapshot) => void) => () => void;
+  getContributions: () => Promise<PluginContributions>;
+  onViewChanged: (
+    callback: (contributions: PluginContributions) => void,
+  ) => () => void;
+  dispatchAction: (request: PluginActionRequest) => Promise<unknown>;
 }

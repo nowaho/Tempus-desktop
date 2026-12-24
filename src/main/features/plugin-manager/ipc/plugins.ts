@@ -1,7 +1,10 @@
 import { ipcMain } from "electron";
 import { PLUGIN_CHANNELS } from "shared/ipc/plugins";
 import { subscribe } from "#/shared/db/change-emitter";
-import { notifyPluginSettingChanged } from "../model/host";
+import {
+  dispatchPluginAction,
+  notifyPluginSettingChanged,
+} from "../model/host";
 import {
   listPlugins,
   publishPluginsSnapshot,
@@ -12,6 +15,7 @@ import {
   restartPlugin,
   setPluginEnabled,
 } from "../model/lifecycle";
+import { getPluginContributions } from "../model/views";
 
 function assertPluginId(pluginId: unknown): string {
   if (typeof pluginId !== "string" || pluginId.length === 0) {
@@ -48,8 +52,20 @@ export function registerPluginIpcHandlers(): void {
     },
   );
 
+  ipcMain.handle(PLUGIN_CHANNELS.getContributions, () =>
+    getPluginContributions(),
+  );
+  ipcMain.handle(PLUGIN_CHANNELS.action, (_event, request: unknown) =>
+    dispatchPluginAction(request),
+  );
+
   // Renderer asks to be subscribed to plugin list changes before listening.
   ipcMain.on(PLUGIN_CHANNELS.changed, (event) => {
     subscribe(PLUGIN_CHANNELS.changed, event.sender);
+  });
+
+  // Renderer asks to be subscribed to plugin view snapshots before listening.
+  ipcMain.on(PLUGIN_CHANNELS.viewChanged, (event) => {
+    subscribe(PLUGIN_CHANNELS.viewChanged, event.sender);
   });
 }

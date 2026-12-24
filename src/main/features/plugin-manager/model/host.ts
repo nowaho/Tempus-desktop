@@ -1,15 +1,21 @@
 import path from "node:path";
+import { z } from "zod";
 import { utilityProcess, type UtilityProcess } from "electron";
 import { APP_EVENT_TYPES, type AppEventType } from "shared/plugins/events";
 import {
   isRpcMessage,
   type ActivateParams,
+  type ActionExecuteParams,
   type CommandExecuteParams,
   type EventDispatchParams,
   type RpcMessage,
   type SettingsChangedParams,
 } from "shared/plugins/protocol";
-import type { PluginCapability, PluginManifest } from "shared/plugins/types";
+import type {
+  PluginActionRequest,
+  PluginCapability,
+  PluginManifest,
+} from "shared/plugins/types";
 import { registerCommand, unregisterOwnerCommands } from "#/shared/commands";
 import { onAppEvent } from "#/shared/events";
 import {
@@ -25,6 +31,14 @@ import { clearPluginViews, updatePluginView } from "./views";
 const ACTIVATE_TIMEOUT_MS = 10_000;
 const DEACTIVATE_TIMEOUT_MS = 3_000;
 const COMMAND_TIMEOUT_MS = 10_000;
+const ACTION_TIMEOUT_MS = 10_000;
+
+const actionRequestSchema: z.ZodType<PluginActionRequest> = z.object({
+  pluginId: z.string().min(1),
+  actionId: z.string().min(1),
+  values: z.record(z.string(), z.unknown()).optional(),
+  payload: z.unknown().optional(),
+});
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
@@ -466,6 +480,37 @@ export async function stopPlugin(pluginId: string): Promise<void> {
 export async function stopAllPlugins(): Promise<void> {
   const ids = [...runningPlugins.keys()];
   await Promise.all(ids.map((pluginId) => stopPlugin(pluginId)));
+}
+
+/**
+ * Forward a renderer UI action to the active plugin process and wait for its
+ * handler, with a timeout so a stuck plugin cannot block a renderer forever.
+ */
+export async function dispatchPluginAction(
+  request: unknown,
+): Promise<unknown> {
+  const parsed = actionRequestSchema.parse(request);
+  const running = runningPlugins.get(parsed.pluginId);
+  if (!running || running.disposed || running.stopping) {
+    throw new Error(`Plugin "${parsed.pluginId}" is not running`);
+  }
+
+  const info = getPluginInfo(parsed.pluginId);
+  if (info?.status !== "active") {
+    throw new Error(`Plugin "${parsed.pluginId}" is not active`);
+  }
+
+  const params: ActionExecuteParams = {
+    actionId: parsed.actionId,
+    ...(parsed.values !== undefined ? { values: parsed.values } : {}),
+    ...(parsed.payload !== undefined ? { payload: parsed.payload } : {}),
+  };
+  return sendPluginRequest(
+    running,
+    "actions.execute",
+    params,
+    ACTION_TIMEOUT_MS,
+  );
 }
 
 export function notifyPluginSettingChanged(

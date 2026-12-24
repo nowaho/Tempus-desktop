@@ -50,10 +50,21 @@ var index_default = definePlugin({
       const prefix = await ctx.settings.get("prefix");
       await ctx.views.update(
         "today",
-        ui.progress({
-          label: `${prefix} ${hours.toFixed(1)} h today`,
-          value: hours,
-          max: 8
+        ui.stack({
+          direction: "column",
+          gap: "md",
+          children: [
+            ui.progress({
+              label: `${prefix} ${hours.toFixed(1)} h today`,
+              value: hours,
+              max: 8
+            }),
+            ui.button({
+              label: "Refresh",
+              action: "refresh",
+              variant: "outline"
+            })
+          ]
         })
       );
     };
@@ -62,6 +73,11 @@ var index_default = definePlugin({
       console.log(
         `${prefix} session.completed: ${session.title} (${session.id})`
       );
+      await render();
+    });
+    ctx.actions.on("refresh", async () => {
+      const prefix = await ctx.settings.get("prefix");
+      console.log(`${prefix} refresh action`);
       await render();
     });
     ctx.settings.onChange(async (key) => {
