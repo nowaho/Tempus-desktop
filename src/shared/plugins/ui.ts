@@ -116,8 +116,27 @@ export interface PluginViewSnapshot {
   block: PluginUiBlock;
 }
 
-/** View snapshots currently registered in main, shared with every window. */
+/** Declared plugin page and its latest content block, if the plugin sent one. */
+export interface PluginPageSnapshot {
+  pluginId: string;
+  pageId: string;
+  title: string;
+  icon?: string;
+  sidebar: boolean;
+  block: PluginUiBlock | null;
+}
+
+/** Command exposed by an active plugin in the command palette. */
+export interface PluginCommandSnapshot {
+  pluginId: string;
+  commandId: string;
+  title: string;
+}
+
+/** Widgets, pages, and commands currently registered in main. */
 export interface PluginContributions {
   revision: number;
   views: PluginViewSnapshot[];
+  pages: PluginPageSnapshot[];
+  commands: PluginCommandSnapshot[];
 }

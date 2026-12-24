@@ -67,6 +67,42 @@ var index_default = definePlugin({
           ]
         })
       );
+      const recent = await ctx.sessions.list({
+        meta: {
+          page: 1,
+          perPage: 5,
+          sort: [{ field: "startedAt", direction: "desc" }]
+        }
+      });
+      await ctx.views.update(
+        "report",
+        ui.stack({
+          direction: "column",
+          gap: "md",
+          children: [
+            ui.stat({
+              label: `${prefix} today`,
+              value: `${hours.toFixed(1)} h`,
+              hint: "Total focus time for the current local day.",
+              icon: "Clock"
+            }),
+            ui.list({
+              emptyText: "No sessions yet.",
+              items: recent.items.map((session) => ({
+                id: session.id,
+                label: session.title || "Untitled session",
+                description: new Date(session.startedAt).toLocaleString(),
+                value: session.endedAt !== null ? `${((session.endedAt - session.startedAt - session.pauses.reduce((total, pause) => total + ((pause.endedAt ?? session.endedAt ?? session.startedAt) - pause.startedAt), 0)) / 36e5).toFixed(1)} h` : "active"
+              }))
+            }),
+            ui.button({
+              label: "Refresh page",
+              action: "refresh",
+              variant: "outline"
+            })
+          ]
+        })
+      );
     };
     ctx.events.on("session.completed", async (session) => {
       const prefix = await ctx.settings.get("prefix");
@@ -79,6 +115,12 @@ var index_default = definePlugin({
       const prefix = await ctx.settings.get("prefix");
       console.log(`${prefix} refresh action`);
       await render();
+    });
+    ctx.commands.handle("refresh", async () => {
+      const prefix = await ctx.settings.get("prefix");
+      console.log(`${prefix} refresh command`);
+      await render();
+      return { ok: true };
     });
     ctx.settings.onChange(async (key) => {
       const prefix = await ctx.settings.get("prefix");

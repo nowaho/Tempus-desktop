@@ -7,7 +7,12 @@ export const ROUTES = {
   STATISTICS: "/statistics",
   ACTIVITIES: "/activities",
   SETTINGS: "/settings",
+  PLUGIN_PAGE: "/plugins/:pluginId/:pageId",
 } as const;
+
+export function pluginPagePath(pluginId: string, pageId: string): string {
+  return `/plugins/${encodeURIComponent(pluginId)}/${encodeURIComponent(pageId)}`;
+}
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];
 

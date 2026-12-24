@@ -2,7 +2,7 @@
   "id": "log-test",
   "name": "Log Test",
   "version": "1.0.0",
-  "description": "Logs completed sessions to the console and shows a small stat.",
+  "description": "Logs completed sessions to the console, shows a widget, and opens a page of recent sessions.",
   "apiVersion": 1,
   "main": "index.js",
   "capabilities": ["sessions:read"],
@@ -10,12 +10,18 @@
     "views": [
       { "id": "today", "slot": "overview.widget", "title": "Log Test" }
     ],
-    "commands": [],
+    "pages": [
+      { "id": "report", "title": "Log Test", "icon": "Plugin", "sidebar": true }
+    ],
+    "commands": [
+      { "id": "refresh", "title": "Log Test: refresh widget" }
+    ],
     "settings": [
       {
         "key": "prefix",
         "type": "string",
         "label": "Log prefix",
+        "description": "Shown in plugin logs and in the Overview widget.",
         "default": "[log-test]"
       }
     ]

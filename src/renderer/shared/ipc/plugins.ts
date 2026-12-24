@@ -13,4 +13,6 @@ export const pluginsApi: PluginsApi = {
   onViewChanged: (callback) =>
     window.electron.plugins.onViewChanged(callback),
   dispatchAction: (request) => window.electron.plugins.dispatchAction(request),
+  executeCommand: (pluginId, commandId, args) =>
+    window.electron.plugins.executeCommand(pluginId, commandId, args),
 };

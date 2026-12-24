@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type {
   PluginInfo,
   PluginsSnapshot,
+  PluginSettingDefinition,
+  PluginSettingValue,
   PluginStatus,
 } from "shared/plugins/types";
 import { PLUGIN_CAPABILITY_INFO } from "shared/plugins/types";
@@ -13,6 +15,9 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  Input,
+  Label,
+  Switch,
 } from "@/shared/ui";
 
 function errorMessage(error: unknown): string {
@@ -65,16 +70,131 @@ function statusClass(status: PluginStatus): string {
   }
 }
 
+function PluginSettingControl({
+  pluginId,
+  setting,
+  value,
+  onSaved,
+}: {
+  pluginId: string;
+  setting: PluginSettingDefinition;
+  value: PluginSettingValue | undefined;
+  onSaved: (snapshot: PluginsSnapshot) => void;
+}) {
+  const inputId = useId();
+  const [draft, setDraft] = useState(
+    setting.type === "boolean" ? "" : String(value ?? ""),
+  );
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save(next: PluginSettingValue) {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    try {
+      const nextSnapshot = await pluginsApi.setSetting(
+        pluginId,
+        setting.key,
+        next,
+      );
+      onSaved(nextSnapshot);
+    } catch (saveError) {
+      setError(errorMessage(saveError));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function commitDraft() {
+    if (pending || setting.type === "boolean") return;
+    if (setting.type === "number") {
+      const raw = draft.trim();
+      const parsed = Number(raw);
+      if (raw.length === 0 || !Number.isFinite(parsed)) {
+        setError("Enter a valid number");
+        return;
+      }
+      if (parsed === value) return;
+      await save(parsed);
+      return;
+    }
+    if (draft === (value ?? "")) return;
+    await save(draft);
+  }
+
+  if (setting.type === "boolean") {
+    return (
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={inputId} className="font-normal">
+            {setting.label}
+          </Label>
+          <Switch
+            id={inputId}
+            checked={value === true}
+            disabled={pending}
+            onCheckedChange={(checked) => void save(checked)}
+          />
+        </div>
+        {setting.description && (
+          <p className="text-xs text-muted-foreground">
+            {setting.description}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="break-words text-xs text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={inputId}>{setting.label}</Label>
+      <Input
+        id={inputId}
+        type={setting.type === "number" ? "number" : "text"}
+        step={setting.type === "number" ? "any" : undefined}
+        value={draft}
+        disabled={pending}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => void commitDraft()}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+      />
+      {setting.description && (
+        <p className="text-xs text-muted-foreground">
+          {setting.description}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function PluginRow({
   plugin,
   busy,
   onToggle,
   onRestart,
+  onSnapshot,
 }: {
   plugin: PluginInfo;
   busy: boolean;
   onToggle: (plugin: PluginInfo) => void;
   onRestart: (plugin: PluginInfo) => void;
+  onSnapshot: (snapshot: PluginsSnapshot) => void;
 }) {
   const isInvalid = plugin.status === "invalid";
   const enabled = isEnabledStatus(plugin.status);
@@ -181,9 +301,27 @@ function PluginRow({
         </div>
       )}
 
+      {plugin.manifest && plugin.manifest.contributes.settings.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-3">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Settings
+          </p>
+          {plugin.manifest.contributes.settings.map((setting) => (
+            <PluginSettingControl
+              key={`${setting.key}:${String(plugin.settings[setting.key] ?? "")}`}
+              pluginId={plugin.id}
+              setting={setting}
+              value={plugin.settings[setting.key]}
+              onSaved={onSnapshot}
+            />
+          ))}
+        </div>
+      )}
+
       {plugin.manifest && (
         <p className="text-xs text-muted-foreground">
           {plugin.id} · {plugin.manifest.contributes.views.length} views ·{" "}
+          {plugin.manifest.contributes.pages.length} pages ·{" "}
           {plugin.manifest.contributes.commands.length} commands ·{" "}
           {plugin.manifest.contributes.settings.length} settings
         </p>
@@ -326,6 +464,7 @@ export function PluginsPreference() {
               busy={busy?.id === plugin.id}
               onToggle={handleToggle}
               onRestart={(item) => void handleRestart(item)}
+              onSnapshot={setSnapshot}
             />
           ))}
         </ul>

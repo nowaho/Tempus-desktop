@@ -3,6 +3,7 @@ import { PLUGIN_CHANNELS } from "shared/ipc/plugins";
 import { subscribe } from "#/shared/db/change-emitter";
 import {
   dispatchPluginAction,
+  dispatchPluginCommand,
   notifyPluginSettingChanged,
 } from "../model/host";
 import {
@@ -57,6 +58,9 @@ export function registerPluginIpcHandlers(): void {
   );
   ipcMain.handle(PLUGIN_CHANNELS.action, (_event, request: unknown) =>
     dispatchPluginAction(request),
+  );
+  ipcMain.handle(PLUGIN_CHANNELS.executeCommand, (_event, request: unknown) =>
+    dispatchPluginCommand(request),
   );
 
   // Renderer asks to be subscribed to plugin list changes before listening.

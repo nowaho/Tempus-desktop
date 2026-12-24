@@ -1,12 +1,17 @@
 # Log Test plugin
 
-Minimal example plugin for the Tempus plugin system.
+Example plugin for the Tempus plugin system (v1). It logs session events and
+also demonstrates every UI contribution of the plugin API: views, pages,
+commands, settings, and actions.
 
 ## Files
 
-- `manifest.json` — plugin metadata, `sessions:read` capability, one view and one setting.
+- `manifest.json` — plugin metadata, `sessions:read` capability, one `today`
+  view in the `overview.widget` slot, one `report` page with a sidebar item,
+  one `refresh` command, and one `prefix` setting.
 - `src/index.ts` — plugin source using `@tempus/plugin-sdk`.
-- `index.js` — built CommonJS bundle that Tempus loads (manifest + built `index.js` is the whole install).
+- `index.js` — built CommonJS bundle that Tempus loads (manifest + built
+  `index.js` is the whole install).
 - `build.mjs` — rebuilds `index.js` with esbuild.
 
 ## Build
@@ -19,13 +24,43 @@ node examples/plugins/log-test/build.mjs
 
 ## Try it
 
-1. Copy this folder (`manifest.json` + `index.js`) into the Tempus plugins folder shown in Settings -> Plugins.
+1. Copy this folder (`manifest.json` + `index.js`) into the Tempus plugins
+   folder shown in Settings -> Plugins.
 2. Press **Reload**, then **Enable** and confirm permissions.
-3. Open Overview. The plugin renders its `today` view in the `overview.widget` slot with today's focus progress and a **Refresh** button.
-4. Complete a session in Tempus. The plugin logs `[plugin:log-test] [log] [log-test] session.completed: ...` in the main process console and updates its view in every subscribed window. Recent plugin logs are also shown in the plugin row.
+3. Open Overview. The plugin renders its `today` view in the
+   `overview.widget` slot with today's focus progress and a **Refresh**
+   button.
+4. Open the **Log Test** item in the sidebar. It leads to the plugin's
+   `report` page with a stat, the five most recent sessions, and a
+   **Refresh page** button.
+5. Open the command palette and run **Log Test: refresh widget** (or invoke
+   the command with arguments from the palette) to refresh both the widget
+   and the page.
+6. Go to Settings -> Plugins and edit **Log prefix**. The setting is
+   persisted, sent to the running plugin, and the Overview widget label
+   updates in every window.
+7. Complete a session in Tempus. The plugin logs
+   `[plugin:log-test] [log] [<prefix>] session.completed: ...` in the main
+   process console and updates its view and page in every subscribed window.
 
-`index.js` must be a single CommonJS bundle: the plugin folder lives outside Tempus's package, so a bare `.js` file is loaded as CommonJS. The example's `build.mjs` uses esbuild with `format: "cjs"`.
+`index.js` must be a single CommonJS bundle: the plugin folder lives outside
+Tempus's package, so a bare `.js` file is loaded as CommonJS. The example's
+`build.mjs` uses esbuild with `format: "cjs"`.
 
-The **Refresh** button sends a `plugins:action` request to the plugin process and demonstrates declarative `ui.button` blocks and `ctx.actions.on(...)` handlers.
+## How the UI pieces map to the manifest
 
-If the plugin process crashes, Tempus keeps running: the plugin row shows **Crashed** with the error and a **Restart** button, and its widget disappears.
+- `views`: `today` renders in `overview.widget`; `ctx.views.update("today", ...)`
+  replaces its snapshot.
+- `pages`: `report` becomes a route at `/plugins/log-test/report` and a sidebar
+  link; `ctx.views.update("report", ...)` sets its content block.
+- `commands`: `refresh` is handled with `ctx.commands.handle("refresh", ...)`
+  and appears in the command palette while the plugin is active.
+- `settings`: `prefix` is edited in Settings -> Plugins; changes arrive through
+  `ctx.settings.onChange(...)`.
+- `actions`: buttons and forms dispatch `ctx.actions.on(...)` handlers through
+  Tempus, never by running plugin code in the window.
+- `session.completed` (requires `sessions:read`) triggers a refresh.
+
+If the plugin process crashes, Tempus keeps running: the plugin row shows
+**Crashed** with the error and a **Restart** button, and its widget, page,
+sidebar item, and commands disappear.

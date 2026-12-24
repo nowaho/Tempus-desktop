@@ -27,6 +27,10 @@
           lazy: () => import("@/pages/Settings")
         },
         {
+          path: ROUTES.PLUGIN_PAGE,
+          lazy: () => import("@/pages/PluginPage")
+        },
+        {
           path: "*",
           lazy: () => import("@/pages/NotFound")
         }

@@ -11,6 +11,7 @@ export const PLUGIN_CHANNELS = {
   getContributions: "plugins:get-contributions",
   viewChanged: "plugins:view-changed",
   action: "plugins:action",
+  executeCommand: "plugins:execute-command",
 } as const;
 
 export interface PluginsApi {
@@ -32,4 +33,9 @@ export interface PluginsApi {
     callback: (contributions: PluginContributions) => void,
   ) => () => void;
   dispatchAction: (request: PluginActionRequest) => Promise<unknown>;
+  executeCommand: (
+    pluginId: string,
+    commandId: string,
+    args?: unknown,
+  ) => Promise<unknown>;
 }

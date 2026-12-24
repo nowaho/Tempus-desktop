@@ -26,7 +26,12 @@ import {
   setPluginRuntimeStatus,
 } from "./manager";
 import { assertCapability, callPluginApi } from "./rpc";
-import { clearPluginViews, updatePluginView } from "./views";
+import {
+  activatePluginUi,
+  clearPluginUi,
+  registerPluginCommand,
+  updatePluginView,
+} from "./views";
 
 const ACTIVATE_TIMEOUT_MS = 10_000;
 const DEACTIVATE_TIMEOUT_MS = 3_000;
@@ -194,7 +199,7 @@ function cleanupRunning(running: RunningPlugin): void {
   }
   running.commandUnsubscribers.clear();
   unregisterOwnerCommands(running.pluginId);
-  clearPluginViews(running.pluginId);
+  clearPluginUi(running.pluginId);
 
   rejectPending(
     running,
@@ -255,6 +260,7 @@ function handleCommandsHandle(running: RunningPlugin, params: unknown): unknown 
   });
 
   running.commandUnsubscribers.set(commandId, unregister);
+  registerPluginCommand(running.pluginId, commandId);
   return { ok: true };
 }
 
@@ -432,6 +438,7 @@ export async function startPlugin(pluginId: string): Promise<void> {
       ACTIVATE_TIMEOUT_MS,
     );
     if (running.disposed || running.stopping) return;
+    activatePluginUi(running.manifest);
     setPluginRuntimeStatus(pluginId, "active");
     console.log(`[plugins] "${pluginId}" activated`);
   } catch (error) {
@@ -510,6 +517,55 @@ export async function dispatchPluginAction(
     "actions.execute",
     params,
     ACTION_TIMEOUT_MS,
+  );
+}
+
+/**
+ * Execute a command declared and handled by the active plugin. The renderer
+ * palette calls this through `plugins:execute-command`.
+ */
+export async function dispatchPluginCommand(
+  request: unknown,
+): Promise<unknown> {
+  if (request === null || typeof request !== "object" || Array.isArray(request)) {
+    throw new Error("Invalid plugin command request");
+  }
+  const input = request as Record<string, unknown>;
+  const pluginId = input.pluginId;
+  const commandId = input.commandId;
+  if (typeof pluginId !== "string" || pluginId.length === 0) {
+    throw new Error("Plugin id must be a non-empty string");
+  }
+  if (typeof commandId !== "string" || commandId.length === 0) {
+    throw new Error("Command id must be a non-empty string");
+  }
+
+  const running = runningPlugins.get(pluginId);
+  if (!running || running.disposed || running.stopping) {
+    throw new Error(`Plugin "${pluginId}" is not running`);
+  }
+  const info = getPluginInfo(pluginId);
+  if (info?.status !== "active") {
+    throw new Error(`Plugin "${pluginId}" is not active`);
+  }
+  const declared = running.manifest.contributes.commands.find(
+    (command) => command.id === commandId,
+  );
+  if (!declared) {
+    throw new Error(
+      `Command "${commandId}" is not declared in the plugin manifest`,
+    );
+  }
+
+  const params: CommandExecuteParams = {
+    commandId,
+    args: input.args ?? null,
+  };
+  return sendPluginRequest(
+    running,
+    "commands.execute",
+    params,
+    COMMAND_TIMEOUT_MS,
   );
 }
 

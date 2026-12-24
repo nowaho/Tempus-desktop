@@ -1,6 +1,5 @@
 import { Button, Icon } from "@/shared/ui";
 import { NavLink } from "react-router-dom";
-import type { Route } from "@/shared/model/routes.ts";
 import type { IconName } from "@/shared/model/icons";
 
 export interface SidebarBtnProps {
@@ -14,7 +13,7 @@ export interface SidebarNavProps {
   type: "nav";
   label: string;
   iconName: IconName;
-  path: Route;
+  path: string;
 }
 
 export type SideBarMenuItem = SidebarBtnProps | SidebarNavProps;

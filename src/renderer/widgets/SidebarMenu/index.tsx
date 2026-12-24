@@ -1,5 +1,6 @@
 import { useStartNow } from "@/features/focus/startFocusSession";
 import { useNewRecord, NewRecordDialog } from "@/features/SessionRecord";
+import { PluginSidebarMenu } from "@/widgets/PluginViews";
 import { getSidebarMenu, useSidebarSize } from "./model";
 import {
   MenuList,
@@ -27,6 +28,7 @@ export function SidebarMenu() {
         <SidebarNavigationLayer>
           <MenuList {...main} compact={compact} />
           <MenuList {...tools} compact={compact} />
+          <PluginSidebarMenu compact={compact} />
           <SidebarFooter>
             <MenuList {...more} compact={compact} divider />
             <SidebarSizeToggle compact={compact} onToggle={toggleSize} />

@@ -62,8 +62,17 @@ export interface PluginCommandContribution {
   title: string;
 }
 
+export interface PluginPageContribution {
+  id: string;
+  title: string;
+  icon?: string;
+  /** Show a navigation item for this page in the sidebar (default true). */
+  sidebar?: boolean;
+}
+
 export interface PluginContributes {
   views: PluginViewContribution[];
+  pages: PluginPageContribution[];
   commands: PluginCommandContribution[];
   settings: PluginSettingDefinition[];
 }
@@ -98,6 +107,8 @@ export interface PluginInfo {
   error?: string;
   manifest: PluginManifest | null;
   capabilities: PluginCapability[];
+  /** Effective setting values, falling back to manifest defaults. */
+  settings: Record<string, PluginSettingValue>;
   /** Recent runtime log lines captured from the plugin process. */
   logs: string[];
 }

@@ -75,6 +75,22 @@ export function clearAllPluginLogs(): void {
   pluginLogs.clear();
 }
 
+function resolvePluginSettings(
+  manifest: PluginManifest,
+  stored: Record<string, unknown> | undefined,
+): Record<string, PluginSettingValue> {
+  const values: Record<string, PluginSettingValue> = {};
+  for (const definition of manifest.contributes.settings) {
+    const storedValue = stored?.[definition.key];
+    if (storedValue !== undefined) {
+      values[definition.key] = storedValue as PluginSettingValue;
+    } else if (definition.default !== undefined) {
+      values[definition.key] = definition.default;
+    }
+  }
+  return values;
+}
+
 function invalidPluginInfo(
   folder: string,
   dir: string,
@@ -89,6 +105,7 @@ function invalidPluginInfo(
     error,
     manifest: null,
     capabilities: [],
+    settings: {},
     logs: logBufferFor(folder),
   };
 }
@@ -219,6 +236,7 @@ function scanPlugins(): PluginsSnapshot {
       ...(error !== undefined ? { error } : {}),
       manifest,
       capabilities: manifest.capabilities,
+      settings: resolvePluginSettings(manifest, existing?.settings),
       logs: logBufferFor(manifest.id),
     });
   }
@@ -426,4 +444,14 @@ export function setPluginSettingValue(
     },
   };
   writePluginState(state);
+
+  const cachedPlugin = cachedSnapshot?.plugins.find(
+    (item) => item.id === pluginId,
+  );
+  if (cachedPlugin) {
+    cachedPlugin.settings = {
+      ...cachedPlugin.settings,
+      [key]: validated,
+    };
+  }
 }

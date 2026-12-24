@@ -9,6 +9,7 @@ const allowedSidebarPaths = [
   ROUTES.STATISTICS,
   ROUTES.ACTIVITIES,
   ROUTES.SETTINGS,
+  ROUTES.PLUGIN_PAGE,
 ];
 
 export function useSidebarMenu(isFullScreen: boolean) {

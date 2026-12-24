@@ -34,6 +34,22 @@ const viewSchema = z.object({
   title: z.string().optional(),
 });
 
+const pageIdSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(
+    /^[A-Za-z0-9][A-Za-z0-9_-]*$/,
+    "must use letters, digits, dashes, and underscores",
+  );
+
+const pageSchema = z.object({
+  id: pageIdSchema,
+  title: z.string().min(1),
+  icon: z.string().min(1).max(100).optional(),
+  sidebar: z.boolean().optional(),
+});
+
 const commandSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -67,10 +83,11 @@ const settingSchema = z
 const contributesSchema = z
   .object({
     views: z.array(viewSchema).default([]),
+    pages: z.array(pageSchema).default([]),
     commands: z.array(commandSchema).default([]),
     settings: z.array(settingSchema).default([]),
   })
-  .default({ views: [], commands: [], settings: [] });
+  .default({ views: [], pages: [], commands: [], settings: [] });
 
 export const pluginManifestSchema = z
   .object({
@@ -107,6 +124,21 @@ export const pluginManifestSchema = z
       ["contributes", "views"],
       "view",
     );
+    checkUnique(
+      manifest.contributes.pages.map((page) => page.id),
+      ["contributes", "pages"],
+      "page",
+    );
+    const viewIds = new Set(manifest.contributes.views.map((view) => view.id));
+    manifest.contributes.pages.forEach((page, index) => {
+      if (viewIds.has(page.id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `page id "${page.id}" is also used by a view`,
+          path: ["contributes", "pages", index, "id"],
+        });
+      }
+    });
     checkUnique(
       manifest.contributes.commands.map((command) => command.id),
       ["contributes", "commands"],

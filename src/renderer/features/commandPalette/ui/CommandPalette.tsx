@@ -5,6 +5,7 @@ import { CommandDialog } from "@/shared/ui";
 import { usePreferences } from "@/shared/model/preferences";
 import { useCommandPaletteHotkeys } from "../model/useCommandPaletteHotkeys";
 import { usePaletteCommands } from "../model/usePaletteCommands";
+import { usePluginPaletteCommands } from "../model/usePluginPaletteCommands";
 import type { PaletteCommand } from "../model/types";
 import { CommandPaletteContent } from "./CommandPaletteContent";
 
@@ -16,10 +17,14 @@ export function CommandPalette() {
 
   const openCreateActivity = useCallback(() => setCreateActivityOpen(true), []);
 
-  const sections = usePaletteCommands(shortcuts, {
+  const baseSections = usePaletteCommands(shortcuts, {
     openCreateActivity,
     openCreateRecord: newRecord.openDialog,
   });
+  const pluginSection = usePluginPaletteCommands();
+  const sections = pluginSection
+    ? [...baseSections, pluginSection]
+    : baseSections;
 
   const toggle = useCallback(() => setOpen((prev) => !prev), []);
 

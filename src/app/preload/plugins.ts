@@ -40,4 +40,10 @@ export const pluginsApi: PluginsApi = {
   },
   dispatchAction: (request: PluginActionRequest) =>
     ipcRenderer.invoke(PLUGIN_CHANNELS.action, request),
+  executeCommand: (pluginId: string, commandId: string, args?: unknown) =>
+    ipcRenderer.invoke(PLUGIN_CHANNELS.executeCommand, {
+      pluginId,
+      commandId,
+      args,
+    }),
 };

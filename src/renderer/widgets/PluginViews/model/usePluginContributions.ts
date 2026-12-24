@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type {
+  PluginCommandSnapshot,
   PluginContributions,
+  PluginPageSnapshot,
   PluginViewSnapshot,
 } from "shared/plugins/ui";
 import { pluginsApi } from "@/shared/ipc/plugins";
@@ -9,19 +11,26 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const emptyContributions: PluginContributions = {
+  revision: 0,
+  views: [],
+  pages: [],
+  commands: [],
+};
+
 /**
- * Load the current view snapshots once and follow every later registry
+ * Load the current contributions once and follow every later registry
  * broadcast. Revision numbers keep an in-flight initial fetch from
- * overwriting a newer view update.
+ * overwriting a newer update.
  */
 export function usePluginContributions(): {
   views: PluginViewSnapshot[];
+  pages: PluginPageSnapshot[];
+  commands: PluginCommandSnapshot[];
   error: string | null;
 } {
-  const [contributions, setContributions] = useState<PluginContributions>({
-    revision: 0,
-    views: [],
-  });
+  const [contributions, setContributions] =
+    useState<PluginContributions>(emptyContributions);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -55,5 +64,10 @@ export function usePluginContributions(): {
     };
   }, []);
 
-  return { views: contributions.views, error };
+  return {
+    views: contributions.views,
+    pages: contributions.pages,
+    commands: contributions.commands,
+    error,
+  };
 }
