@@ -33,6 +33,7 @@
     "src/main",
     "src/shared",
     "packages/plugin-sdk/src",
-    "examples/plugins/log-test/src"
+    "examples/plugins/log-test/src",
+    "examples/plugins/daily-goal/src"
   ]
 }

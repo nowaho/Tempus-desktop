@@ -301,8 +301,8 @@ export interface PluginContext {
       handler: (key: string, value: PluginSettingValue) => void | Promise<void>,
     ): void;
   };
-/** Update or clear a declared page's content with the same DSL. */
-  views: {
+    /** Update a declared view or page with the same DSL. */
+    views: {
     update(viewId: string, block: UiBlock): Promise<void>;
   };
   stats: {

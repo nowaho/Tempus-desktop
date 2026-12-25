@@ -23,7 +23,7 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
-// packages/plugin-sdk/src/index.ts
+// packages/plugin-sdk/dist/index.js
 function block(type, props) {
   return { type, ...props };
 }

@@ -1,0 +1,37 @@
+{
+  "id": "daily-goal",
+  "name": "Daily Goal",
+  "version": "1.0.0",
+  "description": "Shows progress toward a daily focus goal in the Overview widget and exposes it as an MCP tool.",
+  "apiVersion": 1,
+  "main": "index.js",
+  "capabilities": ["sessions:read"],
+  "contributes": {
+    "views": [
+      { "id": "today", "slot": "overview.widget", "title": "Daily Goal" }
+    ],
+    "commands": [
+      { "id": "refresh", "title": "Daily Goal: refresh widget" }
+    ],
+    "settings": [
+      {
+        "key": "goalHours",
+        "type": "number",
+        "label": "Goal hours per day",
+        "description": "Target focus time used by the Overview widget and the status MCP tool.",
+        "default": 6
+      }
+    ],
+    "mcpTools": [
+      {
+        "name": "status",
+        "description": "Report today's focus progress against the configured daily goal.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

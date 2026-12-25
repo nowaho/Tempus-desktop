@@ -3,13 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": ["packages/*"],
   "main": "./dist-electron/app/main/index.js",
   "author": "XNanters",
   "license": "MIT",
   "scripts": {
     "dev": "electron-vite dev --watch",
     "dist:win": "npm run build && electron-builder --win --x64",
-      "build": "tsc -b && electron-vite build && npm run build:mcp",
+    "build:sdk": "tsc -p packages/plugin-sdk/tsconfig.json",
+    "build:examples": "npm run build:sdk && node examples/plugins/log-test/build.mjs && node examples/plugins/daily-goal/build.mjs",
+    "build": "npm run build:sdk && tsc -b && electron-vite build && npm run build:mcp",
     "build:mcp": "esbuild src/mcp/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist-electron/mcp/index.js",
     "preview": "electron-vite preview",
     "lint": "oxlint"

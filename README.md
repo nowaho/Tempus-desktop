@@ -2,6 +2,23 @@
 
 Electron application (offline-first) with MCP (Model Context Protocol) support for local AI agents.
 
+## Plugins
+
+Tempus plugins add backend logic and declarative UI (Overview widgets, pages,
+sidebar entries, command palette commands, settings, and MCP tools) without
+shipping renderer code. A plugin is a folder with `manifest.json` and a built
+`index.js`; plugin code runs in a separate `utilityProcess`. Plugins are not
+sandboxed and run with full Node.js access.
+
+- Full authoring guide: [`docs/plugins.md`](docs/plugins.md)
+- SDK package (local workspace): [`packages/plugin-sdk/README.md`](packages/plugin-sdk/README.md)
+- Examples: [`examples/plugins/log-test`](examples/plugins/log-test/README.md)
+  and [`examples/plugins/daily-goal`](examples/plugins/daily-goal/README.md)
+
+Build the SDK and both example plugins with `npm run build:examples` from
+`apps/desktop`. Active plugins can contribute additional MCP tools named
+`<pluginId>__<toolName>` alongside the built-in tools below.
+
 ## MCP Integration
 
 Local AI agents can interact with Tempus sessions using MCP over stdio (connecting via local named pipe on Windows or Unix socket on macOS/Linux).

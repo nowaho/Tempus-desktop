@@ -16,11 +16,18 @@ commands, settings, and actions.
 
 ## Build
 
-From `apps/desktop`:
+The example uses the `@tempus/plugin-sdk` workspace package. From
+`apps/desktop`:
 
 ```bash
+npm install
+npm run build:sdk
 node examples/plugins/log-test/build.mjs
 ```
+
+(`npm run build:examples` builds the SDK and both example plugins.) See
+[`docs/plugins.md`](../../../docs/plugins.md) for the full plugin authoring
+guide and how to consume the SDK from an external plugin project.
 
 ## Try it
 
