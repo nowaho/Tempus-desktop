@@ -283,6 +283,16 @@ export interface PluginContext {
       handler: (action: PluginAction) => unknown | Promise<unknown>,
     ): void;
   };
+  mcp: {
+    /**
+     * Handle an MCP tool declared in `contributes.mcpTools`. Tempus exposes it
+     * to MCP clients as `<pluginId>__<toolName>` while the plugin is active.
+     */
+    handle(
+      toolName: string,
+      handler: (args: Record<string, unknown>) => unknown | Promise<unknown>,
+    ): void;
+  };
   settings: {
     get<T extends PluginSettingValue = PluginSettingValue>(
       key: string,

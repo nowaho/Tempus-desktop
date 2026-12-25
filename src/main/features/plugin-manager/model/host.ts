@@ -8,6 +8,7 @@ import {
   type ActionExecuteParams,
   type CommandExecuteParams,
   type EventDispatchParams,
+  type McpToolCallParams,
   type RpcMessage,
   type SettingsChangedParams,
 } from "shared/plugins/protocol";
@@ -25,6 +26,13 @@ import {
   isPluginEnabledInState,
   setPluginRuntimeStatus,
 } from "./manager";
+import {
+  clearPluginMcpTools,
+  isPluginMcpToolHandled,
+  notifyActivePluginMcpTools,
+  parsePluginMcpToolName,
+  registerPluginMcpTool,
+} from "./mcp";
 import { assertCapability, callPluginApi } from "./rpc";
 import {
   activatePluginUi,
@@ -37,6 +45,7 @@ const ACTIVATE_TIMEOUT_MS = 10_000;
 const DEACTIVATE_TIMEOUT_MS = 3_000;
 const COMMAND_TIMEOUT_MS = 10_000;
 const ACTION_TIMEOUT_MS = 10_000;
+const MCP_TOOL_TIMEOUT_MS = 30_000;
 
 const actionRequestSchema: z.ZodType<PluginActionRequest> = z.object({
   pluginId: z.string().min(1),
@@ -199,6 +208,7 @@ function cleanupRunning(running: RunningPlugin): void {
   }
   running.commandUnsubscribers.clear();
   unregisterOwnerCommands(running.pluginId);
+  clearPluginMcpTools(running.pluginId);
   clearPluginUi(running.pluginId);
 
   rejectPending(
@@ -264,6 +274,23 @@ function handleCommandsHandle(running: RunningPlugin, params: unknown): unknown 
   return { ok: true };
 }
 
+function handleMcpToolHandle(running: RunningPlugin, params: unknown): unknown {
+  const { toolName } = asRecord(params);
+  if (typeof toolName !== "string" || toolName.length === 0) {
+    throw new Error("MCP tool name must be a non-empty string");
+  }
+  const declared = running.manifest.contributes.mcpTools.find(
+    (tool) => tool.name === toolName,
+  );
+  if (!declared) {
+    throw new Error(
+      `MCP tool "${toolName}" is not declared in the plugin manifest`,
+    );
+  }
+  registerPluginMcpTool(running.pluginId, toolName);
+  return { ok: true };
+}
+
 function handleLogsAppend(running: RunningPlugin, params: unknown): unknown {
   const { level, message } = asRecord(params);
   if (typeof message !== "string") {
@@ -291,6 +318,8 @@ function handlePluginRequest(
       return handleEventsOn(running, params);
     case "commands.handle":
       return handleCommandsHandle(running, params);
+    case "mcp.handle":
+      return handleMcpToolHandle(running, params);
     case "settings.onChange":
       return { ok: true };
     case "views.update":
@@ -439,6 +468,7 @@ export async function startPlugin(pluginId: string): Promise<void> {
     );
     if (running.disposed || running.stopping) return;
     activatePluginUi(running.manifest);
+    notifyActivePluginMcpTools(running.pluginId);
     setPluginRuntimeStatus(pluginId, "active");
     console.log(`[plugins] "${pluginId}" activated`);
   } catch (error) {
@@ -567,6 +597,58 @@ export async function dispatchPluginCommand(
     params,
     COMMAND_TIMEOUT_MS,
   );
+}
+
+/**
+ * Execute an MCP tool exposed by an active plugin. The MCP sidecar calls this
+ * after mapping `<pluginId>__<toolName>` back to the plugin and its declared
+ * tool. Plugin errors are returned to the sidecar as tool errors.
+ */
+export async function dispatchPluginMcpTool(
+  request: unknown,
+): Promise<unknown> {
+  if (request === null || typeof request !== "object" || Array.isArray(request)) {
+    throw new Error("Invalid plugin MCP tool request");
+  }
+  const input = request as Record<string, unknown>;
+  const name = input.name;
+  if (typeof name !== "string" || name.length === 0) {
+    throw new Error("MCP tool name must be a non-empty string");
+  }
+  const rawArgs = input.arguments ?? {};
+  if (rawArgs === null || typeof rawArgs !== "object" || Array.isArray(rawArgs)) {
+    throw new Error("MCP tool arguments must be an object");
+  }
+  const parsed = parsePluginMcpToolName(name);
+  if (!parsed) {
+    throw new Error(`Unknown plugin MCP tool "${name}"`);
+  }
+
+  const running = runningPlugins.get(parsed.pluginId);
+  if (!running || running.disposed || running.stopping) {
+    throw new Error(`Plugin "${parsed.pluginId}" is not running`);
+  }
+  const info = getPluginInfo(parsed.pluginId);
+  if (info?.status !== "active") {
+    throw new Error(`Plugin "${parsed.pluginId}" is not active`);
+  }
+  const declared = running.manifest.contributes.mcpTools.find(
+    (tool) => tool.name === parsed.toolName,
+  );
+  if (!declared) {
+    throw new Error(
+      `MCP tool "${name}" is not declared in the plugin manifest`,
+    );
+  }
+  if (!isPluginMcpToolHandled(parsed.pluginId, parsed.toolName)) {
+    throw new Error(`MCP tool "${name}" is not available`);
+  }
+
+  const params: McpToolCallParams = {
+    toolName: parsed.toolName,
+    arguments: rawArgs as Record<string, unknown>,
+  };
+  return sendPluginRequest(running, "mcp.call", params, MCP_TOOL_TIMEOUT_MS);
 }
 
 export function notifyPluginSettingChanged(

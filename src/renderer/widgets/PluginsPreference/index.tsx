@@ -323,6 +323,7 @@ function PluginRow({
           {plugin.id} · {plugin.manifest.contributes.views.length} views ·{" "}
           {plugin.manifest.contributes.pages.length} pages ·{" "}
           {plugin.manifest.contributes.commands.length} commands ·{" "}
+          {plugin.manifest.contributes.mcpTools.length} MCP tools ·{" "}
           {plugin.manifest.contributes.settings.length} settings
         </p>
       )}

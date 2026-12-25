@@ -145,7 +145,18 @@ export function listPluginViews(): PluginViewSnapshot[] {
   return result;
 }
 
-function listActivePages(): PluginPageSnapshot[] {
+/** Manifests of plugins that finished `activate` and are currently active. */
+export function listActivePluginManifests(): PluginManifest[] {
+  return [...activePlugins.values()];
+}
+
+/** Whether a plugin finished `activate` and has not been cleaned up yet. */
+export function isPluginActive(pluginId: string): boolean {
+  return activePlugins.has(pluginId);
+}
+
+/** Declared pages of active plugins with their latest content blocks. */
+export function listActivePages(): PluginPageSnapshot[] {
   const pages: PluginPageSnapshot[] = [];
   for (const manifest of activePlugins.values()) {
     const blocks = pageBlocksByPlugin.get(manifest.id);

@@ -45,6 +45,15 @@ export interface CommandHandleParams {
   commandId: string;
 }
 
+export interface McpToolHandleParams {
+  toolName: string;
+}
+
+export interface McpToolCallParams {
+  toolName: string;
+  arguments: Record<string, unknown>;
+}
+
 export interface SettingsGetParams {
   key: string;
 }

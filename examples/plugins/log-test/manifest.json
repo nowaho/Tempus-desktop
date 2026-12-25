@@ -24,6 +24,24 @@
         "description": "Shown in plugin logs and in the Overview widget.",
         "default": "[log-test]"
       }
+    ],
+    "mcpTools": [
+      {
+        "name": "status",
+        "description": "Report today's focus hours and the most recent sessions tracked by Tempus.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "How many recent sessions to include (default 5)."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     ]
   }
 }

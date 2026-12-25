@@ -70,11 +70,20 @@ export interface PluginPageContribution {
   sidebar?: boolean;
 }
 
+export interface PluginMcpToolContribution {
+  /** Short tool name; exposed to MCP clients as `<pluginId>__<name>`. */
+  name: string;
+  description: string;
+  /** JSON Schema object describing the tool arguments (root type "object"). */
+  inputSchema?: Record<string, unknown>;
+}
+
 export interface PluginContributes {
   views: PluginViewContribution[];
   pages: PluginPageContribution[];
   commands: PluginCommandContribution[];
   settings: PluginSettingDefinition[];
+  mcpTools: PluginMcpToolContribution[];
 }
 
 export interface PluginManifest {

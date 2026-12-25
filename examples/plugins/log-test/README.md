@@ -8,7 +8,7 @@ commands, settings, and actions.
 
 - `manifest.json` — plugin metadata, `sessions:read` capability, one `today`
   view in the `overview.widget` slot, one `report` page with a sidebar item,
-  one `refresh` command, and one `prefix` setting.
+  one `refresh` command, one `prefix` setting, and one `status` MCP tool.
 - `src/index.ts` — plugin source using `@tempus/plugin-sdk`.
 - `index.js` — built CommonJS bundle that Tempus loads (manifest + built
   `index.js` is the whole install).
@@ -42,6 +42,14 @@ node examples/plugins/log-test/build.mjs
 7. Complete a session in Tempus. The plugin logs
    `[plugin:log-test] [log] [<prefix>] session.completed: ...` in the main
    process console and updates its view and page in every subscribed window.
+8. Connect an MCP client to Tempus (Settings -> MCP -> **Connect to OpenCode**,
+   or run `dist-electron/mcp/index.js` yourself). While the plugin is active,
+   `tools/list` includes `log-test__status` alongside the built-in
+   `list_sessions` and `add_session` tools. Calling
+   `log-test__status` with `{ "limit": 3 }` returns today's focus time and the
+   three most recent sessions as JSON text. Disable the plugin and the tool
+   disappears from `tools/list`; clients that support list-changed
+   notifications are notified immediately.
 
 `index.js` must be a single CommonJS bundle: the plugin folder lives outside
 Tempus's package, so a bare `.js` file is loaded as CommonJS. The example's
@@ -55,6 +63,10 @@ Tempus's package, so a bare `.js` file is loaded as CommonJS. The example's
   link; `ctx.views.update("report", ...)` sets its content block.
 - `commands`: `refresh` is handled with `ctx.commands.handle("refresh", ...)`
   and appears in the command palette while the plugin is active.
+- `mcpTools`: `status` is declared with a JSON Schema and handled with
+  `ctx.mcp.handle("status", ...)`. It is exposed to MCP clients as
+  `log-test__status`; only active plugins with a registered handler expose
+  their tools.
 - `settings`: `prefix` is edited in Settings -> Plugins; changes arrive through
   `ctx.settings.onChange(...)`.
 - `actions`: buttons and forms dispatch `ctx.actions.on(...)` handlers through
@@ -63,4 +75,4 @@ Tempus's package, so a bare `.js` file is loaded as CommonJS. The example's
 
 If the plugin process crashes, Tempus keeps running: the plugin row shows
 **Crashed** with the error and a **Restart** button, and its widget, page,
-sidebar item, and commands disappear.
+sidebar item, commands, and MCP tools disappear.

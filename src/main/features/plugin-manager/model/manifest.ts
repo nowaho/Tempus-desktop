@@ -55,6 +55,35 @@ const commandSchema = z.object({
   title: z.string().min(1),
 });
 
+const mcpToolNameSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(
+    /^[A-Za-z0-9][A-Za-z0-9_-]*$/,
+    "must use letters, digits, dashes, and underscores",
+  );
+
+const mcpToolSchema = z
+  .object({
+    name: mcpToolNameSchema,
+    description: z.string().min(1).max(2000),
+    inputSchema: z.record(z.string(), z.unknown()).optional(),
+  })
+  .superRefine((tool, ctx) => {
+    if (
+      tool.inputSchema !== undefined &&
+      tool.inputSchema.type !== undefined &&
+      tool.inputSchema.type !== "object"
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: 'inputSchema root type must be "object"',
+        path: ["inputSchema", "type"],
+      });
+    }
+  });
+
 const settingSchema = z
   .object({
     key: z.string().min(1),
@@ -86,8 +115,15 @@ const contributesSchema = z
     pages: z.array(pageSchema).default([]),
     commands: z.array(commandSchema).default([]),
     settings: z.array(settingSchema).default([]),
+    mcpTools: z.array(mcpToolSchema).default([]),
   })
-  .default({ views: [], pages: [], commands: [], settings: [] });
+  .default({
+    views: [],
+    pages: [],
+    commands: [],
+    settings: [],
+    mcpTools: [],
+  });
 
 export const pluginManifestSchema = z
   .object({
@@ -143,6 +179,11 @@ export const pluginManifestSchema = z
       manifest.contributes.commands.map((command) => command.id),
       ["contributes", "commands"],
       "command",
+    );
+    checkUnique(
+      manifest.contributes.mcpTools.map((tool) => tool.name),
+      ["contributes", "mcpTools"],
+      "MCP tool",
     );
     checkUnique(
       manifest.contributes.settings.map((setting) => setting.key),

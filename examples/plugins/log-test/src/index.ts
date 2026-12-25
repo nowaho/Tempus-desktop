@@ -93,6 +93,58 @@ export default definePlugin({
       await render();
     });
 
+    ctx.mcp.handle("status", async (args) => {
+      const hours = await ctx.stats.hoursToday();
+      const prefix = await ctx.settings.get<string>("prefix");
+      const requestedLimit =
+        typeof args.limit === "number" && Number.isFinite(args.limit)
+          ? Math.floor(args.limit)
+          : 5;
+      const limit = Math.min(20, Math.max(1, requestedLimit));
+      const recent = await ctx.sessions.list({
+        meta: {
+          page: 1,
+          perPage: limit,
+          sort: [{ field: "startedAt", direction: "desc" }],
+        },
+      });
+      console.log(`${prefix} mcp status requested`);
+      return {
+        prefix,
+        hoursToday: Number(hours.toFixed(2)),
+        recentSessions: recent.items.map((session) => {
+          const pausedMs =
+            session.endedAt !== null
+              ? session.pauses.reduce(
+                  (total, pause) =>
+                    total +
+                    ((pause.endedAt ?? session.endedAt ?? session.startedAt) -
+                      pause.startedAt),
+                  0,
+                )
+              : 0;
+          return {
+            id: session.id,
+            title: session.title || "Untitled session",
+            startedAt: new Date(session.startedAt).toISOString(),
+            endedAt:
+              session.endedAt !== null
+                ? new Date(session.endedAt).toISOString()
+                : null,
+            durationHours:
+              session.endedAt !== null
+                ? Number(
+                    (
+                      (session.endedAt - session.startedAt - pausedMs) /
+                      3_600_000
+                    ).toFixed(2),
+                  )
+                : null,
+          };
+        }),
+      };
+    });
+
     console.log("[log-test] activated");
     await render();
   },

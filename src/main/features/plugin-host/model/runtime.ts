@@ -10,6 +10,7 @@ import type {
 import {
   isRpcMessage,
   type CommandExecuteParams,
+  type McpToolCallParams,
   type RpcMessage,
   type RpcRequestMessage,
   type SettingsChangedParams,
@@ -49,6 +50,9 @@ let nextRequestId = 1;
 type EventHandler = (payload: unknown) => unknown | Promise<unknown>;
 type CommandHandler = (args: unknown) => unknown | Promise<unknown>;
 type ActionHandler = (action: PluginAction) => unknown | Promise<unknown>;
+type McpToolHandler = (
+  args: Record<string, unknown>,
+) => unknown | Promise<unknown>;
 type SettingsHandler = (
   key: string,
   value: PluginSettingValue,
@@ -59,6 +63,7 @@ let running = false;
 let eventHandlers = new Map<AppEventType, Set<EventHandler>>();
 let commandHandlers = new Map<string, CommandHandler>();
 let actionHandlers = new Map<string, ActionHandler>();
+let mcpToolHandlers = new Map<string, McpToolHandler>();
 let settingsHandlers = new Set<SettingsHandler>();
 
 function errorMessage(error: unknown): string {
@@ -119,6 +124,7 @@ function resetPluginState(): void {
   eventHandlers = new Map();
   commandHandlers = new Map();
   actionHandlers = new Map();
+  mcpToolHandlers = new Map();
   settingsHandlers = new Set();
   plugin = null;
   running = false;
@@ -149,6 +155,15 @@ function createContext(): PluginContext {
           throw new Error("Action id must be a non-empty string");
         }
         actionHandlers.set(actionId, handler as ActionHandler);
+      },
+    },
+    mcp: {
+      handle(toolName, handler) {
+        if (typeof toolName !== "string" || toolName.length === 0) {
+          throw new Error("MCP tool name must be a non-empty string");
+        }
+        mcpToolHandlers.set(toolName, handler as McpToolHandler);
+        notifyMain("mcp.handle", { toolName });
       },
     },
     settings: {
@@ -318,6 +333,24 @@ async function handleActionExecute(params: unknown): Promise<unknown> {
   return handler(action);
 }
 
+async function handleMcpToolCall(params: unknown): Promise<unknown> {
+  const input = asRecord(params) as Partial<McpToolCallParams> &
+    Record<string, unknown>;
+  const toolName = input.toolName;
+  if (typeof toolName !== "string" || toolName.length === 0) {
+    throw new Error("MCP tool name must be a non-empty string");
+  }
+  const args = input.arguments ?? {};
+  if (args === null || typeof args !== "object" || Array.isArray(args)) {
+    throw new Error("MCP tool arguments must be an object");
+  }
+  const handler = mcpToolHandlers.get(toolName);
+  if (!handler) {
+    throw new Error(`MCP tool "${toolName}" is not handled by the plugin`);
+  }
+  return handler(args as Record<string, unknown>);
+}
+
 async function handleSettingsChanged(params: unknown): Promise<{ ok: true }> {
   if (!running) return { ok: true };
   const input = asRecord(params) as Partial<SettingsChangedParams> & Record<string, unknown>;
@@ -351,6 +384,8 @@ function handleHostRequest(
       return handleCommandExecute(params);
     case "actions.execute":
       return handleActionExecute(params);
+    case "mcp.call":
+      return handleMcpToolCall(params);
     case "settings.changed":
       return handleSettingsChanged(params);
     default:
