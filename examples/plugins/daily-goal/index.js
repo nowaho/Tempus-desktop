@@ -23,7 +23,7 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
-// packages/plugin-sdk/dist/index.js
+// packages/plugin-sdk/dist/ui.js
 function block(type, props) {
   return { type, ...props };
 }
@@ -38,6 +38,8 @@ var ui = {
   button: (props) => block("button", props),
   stack: (props) => block("stack", props)
 };
+
+// packages/plugin-sdk/dist/context.js
 function definePlugin(definition) {
   return definition;
 }
