@@ -1,12 +1,8 @@
 import crypto from "node:crypto";
 import type {
-  ActivityRecord,
   CreateSessionDto,
-  CreateSessionPauseDto,
-  MetaRange,
   Paged,
   SessionListQuery,
-  SessionPauseRecord,
   SessionRecord,
   SessionSortField,
   UpdateSessionDto,
@@ -16,276 +12,27 @@ import {
   orderByClause,
   paginatedResult,
   resolveMeta,
-  sessionFocusMsSql,
 } from "#/shared/db";
 import { publish } from "#/shared/db/change-emitter";
 import { emitAppEvent } from "#/shared/events";
 import { DB_CHANNELS } from "shared/ipc/db";
 
-interface SessionJoinedRow {
-  id: string;
-  activity_id: string | null;
-  title: string;
-  description: string | null;
-  started_at: number;
-  ended_at: number | null;
-  focus_ms: number;
-  act_id: string | null;
-  act_name: string | null;
-  act_icon: string | null;
-  act_color: string | null;
-  act_description: string | null;
-  act_planned_minutes: number | null;
-  act_total_minutes: number | null;
-  act_created_at: string | null;
-}
-
-interface SessionPauseRow {
-  id: string;
-  session_id: string;
-  started_at: number;
-  ended_at: number | null;
-}
-
-const SESSION_SELECT_QUERY = `
-  SELECT
-    s.id,
-    s.activity_id,
-    s.title,
-    s.description,
-    s.started_at,
-    s.ended_at,
-    CASE
-      WHEN s.ended_at IS NOT NULL THEN ${sessionFocusMsSql("s")}
-      ELSE 0
-    END AS focus_ms,
-    a.id AS act_id,
-    a.name AS act_name,
-    a.icon AS act_icon,
-    a.color AS act_color,
-    a.description AS act_description,
-    a.planned_minutes AS act_planned_minutes,
-    CAST(
-      COALESCE((
-        SELECT SUM(${sessionFocusMsSql("ses")})
-        FROM sessions AS ses
-        WHERE ses.activity_id = a.id AND ses.ended_at IS NOT NULL
-      ), 0) / 60000
-      AS INTEGER
-    ) AS act_total_minutes,
-    a.created_at AS act_created_at
-  FROM sessions s
-  LEFT JOIN activities a ON s.activity_id = a.id
-`;
-
-const SESSION_SORT_COLUMNS: Record<SessionSortField, string> = {
-  startedAt: "s.started_at",
-  endedAt: "s.ended_at",
-  title: "s.title",
-  description: "s.description",
-  activity: "a.name",
-  duration: "focus_ms",
-};
-
-interface SqlFilter {
-  where: string;
-  params: Record<string, number>;
-}
-
-/**
- * Keeps sessions that overlap the requested range. `to` is exclusive, so
- * `from = 29.10.2026`, `to = 13.12.2026` includes the whole 12th.
- */
-function sessionRangeFilter(range: MetaRange | undefined): SqlFilter {
-  if (!range) {
-    return { where: "", params: {} };
-  }
-
-  const clauses: string[] = [];
-  const params: Record<string, number> = {};
-
-  if (range.from !== undefined) {
-    clauses.push("(s.ended_at IS NULL OR s.ended_at > @rangeFrom)");
-    params.rangeFrom = range.from;
-  }
-  if (range.to !== undefined) {
-    clauses.push("s.started_at < @rangeTo");
-    params.rangeTo = range.to;
-  }
-
-  return {
-    where: clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "",
-    params,
-  };
-}
-
-function mapPauseRow(row: SessionPauseRow): SessionPauseRecord {
-  return {
-    id: row.id,
-    sessionId: row.session_id,
-    startedAt: row.started_at,
-    endedAt: row.ended_at,
-  };
-}
-
-/**
- * Loads pauses for many sessions in one query. SQLite has a limit on bound
- * parameters, so ids are read in chunks.
- */
-function getPausesBySessionIds(
-  sessionIds: readonly string[],
-): Map<string, SessionPauseRecord[]> {
-  const pausesBySession = new Map<string, SessionPauseRecord[]>();
-  if (sessionIds.length === 0) return pausesBySession;
-
-  const db = getDb();
-  const chunkSize = 500;
-
-  for (let start = 0; start < sessionIds.length; start += chunkSize) {
-    const chunk = sessionIds.slice(start, start + chunkSize);
-    const placeholders = chunk.map(() => "?").join(", ");
-    const rows = db
-      .prepare(
-        `SELECT id, session_id, started_at, ended_at
-         FROM session_pauses
-         WHERE session_id IN (${placeholders})
-         ORDER BY started_at ASC, id ASC`,
-      )
-      .all(...chunk) as SessionPauseRow[];
-
-    for (const row of rows) {
-      const list = pausesBySession.get(row.session_id);
-      if (list) {
-        list.push(mapPauseRow(row));
-      } else {
-        pausesBySession.set(row.session_id, [mapPauseRow(row)]);
-      }
-    }
-  }
-
-  return pausesBySession;
-}
-
-function insertPauseRows(
-  sessionId: string,
-  pauses: readonly CreateSessionPauseDto[] | undefined,
-): void {
-  if (!pauses || pauses.length === 0) return;
-
-  const db = getDb();
-  const insert = db.prepare(
-    `INSERT INTO session_pauses (id, session_id, started_at, ended_at)
-     VALUES (@id, @sessionId, @startedAt, @endedAt)`,
-  );
-
-  for (const pause of pauses) {
-    const endedAt = pause.endedAt ?? null;
-    if (endedAt !== null && endedAt < pause.startedAt) continue;
-
-    insert.run({
-      id: crypto.randomUUID(),
-      sessionId,
-      startedAt: pause.startedAt,
-      endedAt,
-    });
-  }
-}
-
-interface OpenPauseRow {
-  id: string;
-  started_at: number;
-}
-
-function getOpenPauses(sessionId: string): OpenPauseRow[] {
-  return getDb()
-    .prepare(
-      `SELECT id, started_at
-       FROM session_pauses
-       WHERE session_id = ? AND ended_at IS NULL
-       ORDER BY started_at ASC`,
-    )
-    .all(sessionId) as OpenPauseRow[];
-}
-
-/** Closes every active pause of the session at `endedAt` (or later). */
-function closeOpenPauses(sessionId: string, endedAt: number): void {
-  const openPauses = getOpenPauses(sessionId);
-  if (openPauses.length === 0) return;
-
-  const close = getDb().prepare(
-    `UPDATE session_pauses SET ended_at = ? WHERE id = ?`,
-  );
-  for (const pause of openPauses) {
-    close.run(Math.max(endedAt, pause.started_at), pause.id);
-  }
-}
-
-/**
- * Keeps pause intervals aligned with the session start. Start time can be
- * edited through the form, and pauses are stored as absolute timestamps.
- */
-function shiftPauses(sessionId: string, delta: number): void {
-  if (delta === 0) return;
-
-  getDb()
-    .prepare(
-      `UPDATE session_pauses
-       SET started_at = started_at + @delta,
-           ended_at = CASE WHEN ended_at IS NULL THEN NULL ELSE ended_at + @delta END
-       WHERE session_id = @sessionId`,
-    )
-    .run({ delta, sessionId });
-}
-
-function pausesChanged(
-  previous: readonly SessionPauseRecord[],
-  next: readonly SessionPauseRecord[],
-): boolean {
-  if (previous.length !== next.length) return true;
-  return previous.some((pause, index) => {
-    const other = next[index];
-    return (
-      pause.id !== other.id ||
-      pause.startedAt !== other.startedAt ||
-      pause.endedAt !== other.endedAt
-    );
-  });
-}
-
-function mapSessionRow(
-  row: SessionJoinedRow,
-  pauses: SessionPauseRecord[] = [],
-): SessionRecord {
-  let activity: ActivityRecord | null = null;
-  if (row.act_id !== null && row.act_name !== null && row.act_icon !== null) {
-    activity = {
-      id: row.act_id,
-      name: row.act_name,
-      icon: row.act_icon,
-      ...(row.act_color !== null ? { color: row.act_color } : {}),
-      ...(row.act_description !== null
-        ? { description: row.act_description }
-        : {}),
-      ...(row.act_planned_minutes !== null
-        ? { plannedMinutes: row.act_planned_minutes }
-        : {}),
-      ...(row.act_total_minutes !== null
-        ? { totalMinutes: row.act_total_minutes }
-        : {}),
-      ...(row.act_created_at !== null ? { createdAt: row.act_created_at } : {}),
-    };
-  }
-
-  return {
-    id: row.id,
-    activity,
-    title: row.title,
-    ...(row.description !== null ? { description: row.description } : {}),
-    startedAt: row.started_at,
-    endedAt: row.ended_at,
-    pauses,
-  };
-}
+import type { SessionJoinedRow } from "./types";
+import {
+  SESSION_SELECT_QUERY,
+  SESSION_SORT_COLUMNS,
+  sessionRangeFilter,
+  mapSessionRow,
+  isSessionPaused,
+} from "./queries";
+import {
+  getPausesBySessionIds,
+  insertPauseRows,
+  getOpenPauses,
+  closeOpenPauses,
+  shiftPauses,
+  pausesChanged,
+} from "./pauses";
 
 export function getAllSessions(
   query?: SessionListQuery,
@@ -485,8 +232,4 @@ export function deleteSession(id: string): boolean {
     emitAppEvent("session.deleted", record);
   }
   return result.changes > 0;
-}
-
-function isSessionPaused(record: SessionRecord): boolean {
-  return record.pauses.some((pause) => pause.endedAt === null);
 }
