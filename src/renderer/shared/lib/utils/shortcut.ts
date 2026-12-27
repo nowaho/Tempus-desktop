@@ -58,3 +58,33 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     target.tagName === "SELECT"
   );
 }
+
+const INTERACTIVE_SELECTOR = [
+  "button",
+  "a[href]",
+  "summary",
+  "input",
+  "select",
+  "textarea",
+  "[contenteditable='true']",
+  "[role='button']",
+  "[role='link']",
+  "[role='option']",
+  "[role='menuitem']",
+  "[role='tab']",
+  "[role='checkbox']",
+  "[role='switch']",
+  "[role='slider']",
+].join(",");
+
+/** Whether the element that has focus is a control that handles keys itself. */
+export function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || target.matches(INTERACTIVE_SELECTOR);
+}
+
+/** Single-key shortcut (letter, symbol, Space, etc.) without Ctrl/Alt/F-key. */
+export function isPlainShortcut(shortcut: ShortcutBinding): boolean {
+  if (shortcut.ctrl || shortcut.alt) return false;
+  return !/^F([1-9]|1[0-9]|2[0-4])$/i.test(shortcut.key);
+}

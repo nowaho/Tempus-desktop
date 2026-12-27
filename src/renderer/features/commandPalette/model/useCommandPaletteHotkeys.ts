@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import {
   isEditableTarget,
+  isInteractiveTarget,
+  isPlainShortcut,
   matchesShortcut,
+  type ShortcutBinding,
 } from "@/shared/lib/utils/shortcut";
 import type {
   PaletteCommand,
@@ -30,6 +33,28 @@ function findShortcutCommand(
   return null;
 }
 
+/**
+ * Plain-key shortcuts belong to the focused control first, so Space/Enter and
+ * letters keep working on a focused button, link, or input. Modified shortcuts
+ * and function keys still run from anywhere except text fields.
+ */
+function shouldIgnoreTarget(
+  event: KeyboardEvent,
+  shortcut: ShortcutBinding,
+  allowModifiedInEditable: boolean,
+): boolean {
+  const plain = isPlainShortcut(shortcut);
+  if (isEditableTarget(event.target)) return !allowModifiedInEditable || plain;
+  if (!plain) return false;
+
+  const active = document.activeElement;
+  const target = event.target;
+  return (
+    isInteractiveTarget(target) ||
+    (target === document.body && isInteractiveTarget(active))
+  );
+}
+
 /** Registers the palette toggle and the shortcuts declared in the command config. */
 export function useCommandPaletteHotkeys({
   sections,
@@ -40,16 +65,19 @@ export function useCommandPaletteHotkeys({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (matchesShortcut(event, openShortcut)) {
-        event.preventDefault();
-        onToggle();
-        return;
+        if (!shouldIgnoreTarget(event, openShortcut, true)) {
+          event.preventDefault();
+          onToggle();
+          return;
+        }
       }
 
       // Action shortcuts must not steal keys such as Ctrl+A while typing.
       if (isEditableTarget(event.target)) return;
 
       const command = findShortcutCommand(sections, event);
-      if (!command) return;
+      if (!command?.shortcut) return;
+      if (shouldIgnoreTarget(event, command.shortcut, false)) return;
 
       event.preventDefault();
       onRun(command);

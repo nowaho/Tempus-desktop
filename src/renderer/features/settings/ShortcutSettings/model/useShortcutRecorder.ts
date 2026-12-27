@@ -1,20 +1,12 @@
 import { useEffect } from "react";
-import {
-  isSameShortcut,
-  type ShortcutBinding,
-} from "@/shared/lib/utils/shortcut";
-import {
-  shortcutPreferenceText,
-  type ShortcutAction,
-} from "@/shared/model/preferences";
+import type { ShortcutBinding } from "@/shared/lib/utils/shortcut";
+import type { ShortcutAction } from "@/shared/model/preferences";
 
 const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "Meta"]);
-const FUNCTION_KEY_PATTERN = /^F([1-9]|1[0-9]|2[0-4])$/i;
 
 interface ShortcutRecorderOptions {
   /** Action currently waiting for a key combination, or null when idle. */
   recording: ShortcutAction | null;
-  shortcuts: Record<ShortcutAction, ShortcutBinding>;
   onCapture: (action: ShortcutAction, shortcut: ShortcutBinding) => void;
   onError: (message: string) => void;
   onCancel: () => void;
@@ -23,7 +15,6 @@ interface ShortcutRecorderOptions {
 /** Listens for the next key combination while a shortcut row is recording. */
 export function useShortcutRecorder({
   recording,
-  shortcuts,
   onCapture,
   onError,
   onCancel,
@@ -57,26 +48,22 @@ export function useShortcutRecorder({
         shift: event.shiftKey,
       };
 
-      const hasModifier = shortcut.ctrl || shortcut.alt || shortcut.shift;
-      if (!hasModifier && !FUNCTION_KEY_PATTERN.test(shortcut.key)) {
-        onError("Add Ctrl, Alt, or Shift, or use a function key.");
-        return;
-      }
-
-      const conflict = (Object.keys(shortcuts) as ShortcutAction[]).find(
-        (action) =>
-          action !== recording &&
-          isSameShortcut(shortcuts[action], shortcut),
-      );
-      if (conflict) {
-        onError(`Already used by "${shortcutPreferenceText[conflict].title}".`);
-        return;
-      }
-
+      // Any non-modifier key is allowed as a shortcut; conflicts are swapped in
+      // the settings handler so single keys stay usable when a control is not focused.
       onCapture(recording, shortcut);
     };
 
+    // Space/Enter activate the focused record button on keyup; swallow it too.
+    const handleKeyUp = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+
     window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [recording, shortcuts, onCapture, onError, onCancel]);
+    window.addEventListener("keyup", handleKeyUp, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("keyup", handleKeyUp, true);
+    };
+  }, [recording, onCapture, onError, onCancel]);
 }

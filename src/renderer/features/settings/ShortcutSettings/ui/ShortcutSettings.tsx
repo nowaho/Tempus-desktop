@@ -23,16 +23,29 @@ export function ShortcutSettings() {
 
   const handleCapture = useCallback(
     (action: ShortcutAction, shortcut: ShortcutBinding) => {
+      const previous = shortcuts[action];
+      const conflict = SHORTCUT_ACTIONS.find(
+        (candidate) =>
+          candidate !== action &&
+          isSameShortcut(shortcuts[candidate], shortcut),
+      );
+
+      if (conflict) {
+        // Swap bindings instead of rejecting the key that is already in use.
+        setPreference("shortcuts", conflict, previous);
+      }
       setPreference("shortcuts", action, shortcut);
       setRecording(null);
       setError(null);
       showNotification({
         title: "Shortcut updated",
-        message: `${shortcutPreferenceText[action].title}: ${formatShortcut(shortcut)}`,
+        message: conflict
+          ? `${shortcutPreferenceText[action].title}: ${formatShortcut(shortcut)} (swapped with ${shortcutPreferenceText[conflict].title})`
+          : `${shortcutPreferenceText[action].title}: ${formatShortcut(shortcut)}`,
         type: "success",
       });
     },
-    [],
+    [shortcuts],
   );
 
   const handleCancel = useCallback(() => {
@@ -42,7 +55,6 @@ export function ShortcutSettings() {
 
   useShortcutRecorder({
     recording,
-    shortcuts,
     onCapture: handleCapture,
     onError: setError,
     onCancel: handleCancel,
