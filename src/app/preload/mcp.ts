@@ -16,5 +16,4 @@ export const mcpApi: McpIpcApi = {
   setBackgroundMode: (enabled) => {
     ipcRenderer.send(MCP_CHANNELS.backgroundMode, enabled);
   },
-  connectOpenCode: () => ipcRenderer.invoke(MCP_CHANNELS.connectOpenCode),
 };

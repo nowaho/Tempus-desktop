@@ -175,9 +175,6 @@ Dev alternative:
 }
 ```
 
-The app can also configure it automatically:
-**Settings → MCP Agent → Connect to OpenCode**
-
 Verify: `opencode mcp list` or `/mcps` inside OpenCode.
 
 ## 7. Codex CLI / IDE / ChatGPT Desktop

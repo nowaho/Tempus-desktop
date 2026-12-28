@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import type {
   PluginInfo,
   PluginsSnapshot,
@@ -336,6 +337,8 @@ export function PluginsPreference() {
   const [snapshot, setSnapshot] = useState<PluginsSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
+  const [reloadSpin, setReloadSpin] = useState(0);
+  const [openingFolder, setOpeningFolder] = useState(false);
   const [busy, setBusy] = useState<{
     id: string;
     action: "toggle" | "restart";
@@ -366,6 +369,7 @@ export function PluginsPreference() {
 
   async function handleReload() {
     setReloading(true);
+    setReloadSpin((count) => count + 1);
     setError(null);
     try {
       setSnapshot(await pluginsApi.reload());
@@ -373,6 +377,21 @@ export function PluginsPreference() {
       setError(errorMessage(reloadError));
     } finally {
       setReloading(false);
+    }
+  }
+
+  async function handleOpenFolder() {
+    setOpeningFolder(true);
+    setError(null);
+    try {
+      const result = await pluginsApi.openFolder();
+      if (!result.ok) {
+        setError(result.error ?? "Could not open plugins folder");
+      }
+    } catch (openError) {
+      setError(errorMessage(openError));
+    } finally {
+      setOpeningFolder(false);
     }
   }
 
@@ -426,22 +445,38 @@ export function PluginsPreference() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold">Plugins folder</p>
-          <p className="mt-1 break-all text-sm text-muted-foreground">
-            {snapshot?.pluginsDir ?? "Loading..."}
-          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Copy a plugin folder (manifest.json + built index.js) here, then
             press Reload.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={reloading}
-          onClick={() => void handleReload()}
-        >
-          {reloading ? "Reloading..." : "Reload"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={openingFolder}
+            onClick={() => void handleOpenFolder()}
+          >
+            {openingFolder ? "Opening..." : "Open folder"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="size-10 px-0"
+            aria-label="Reload plugins"
+            title="Reload plugins"
+            disabled={reloading}
+            onClick={() => void handleReload()}
+          >
+            <RefreshCw
+              key={reloadSpin}
+              className={cn(
+                "size-4",
+                reloadSpin > 0 && "animate-[spin_600ms_ease-in-out_1]",
+              )}
+            />
+          </Button>
+        </div>
       </div>
 
       {error && (

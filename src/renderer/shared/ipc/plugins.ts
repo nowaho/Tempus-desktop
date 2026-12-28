@@ -15,4 +15,5 @@ export const pluginsApi: PluginsApi = {
   dispatchAction: (request) => window.electron.plugins.dispatchAction(request),
   executeCommand: (pluginId, commandId, args) =>
     window.electron.plugins.executeCommand(pluginId, commandId, args),
+  openFolder: () => window.electron.plugins.openFolder(),
 };

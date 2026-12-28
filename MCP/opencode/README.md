@@ -3,8 +3,7 @@
 OpenCode V2 uses `mcp.servers` with `type: "local"`.
 
 ## Automatic setup
-Open Tempus → **Settings → MCP Agent → Connect to OpenCode**.
-This writes `tempus` into `~/.config/opencode/opencode.json` using the installed app path.
+Add the `tempus` server entry to `~/.config/opencode/opencode.json` manually using the installed app path.
 
 ## Manual config
 Project: `opencode.json` or `.opencode/opencode.json`

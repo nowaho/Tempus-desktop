@@ -29,10 +29,8 @@ Local AI agents can interact with Tempus sessions using MCP over stdio (connecti
 
 ### How to Connect an AI Agent
 
-#### OpenCode (one click)
-Open **Settings → MCP Agent** and click **Connect to OpenCode**. Tempus writes the local MCP server entry into `~/.config/opencode/opencode.json`.
-
-Or add it manually:
+#### OpenCode (manual)
+Add the local MCP server entry into `~/.config/opencode/opencode.json` manually:
 
 ```json
 {

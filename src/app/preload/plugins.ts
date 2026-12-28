@@ -46,4 +46,5 @@ export const pluginsApi: PluginsApi = {
       commandId,
       args,
     }),
+  openFolder: () => ipcRenderer.invoke(PLUGIN_CHANNELS.openFolder),
 };

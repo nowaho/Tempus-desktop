@@ -1,5 +1,6 @@
-import { ipcMain } from "electron";
+import { ipcMain, shell } from "electron";
 import { PLUGIN_CHANNELS } from "shared/ipc/plugins";
+import { getPluginsDir } from "../model/storage";
 import { subscribe } from "#/shared/db/change-emitter";
 import {
   dispatchPluginAction,
@@ -62,6 +63,15 @@ export function registerPluginIpcHandlers(): void {
   ipcMain.handle(PLUGIN_CHANNELS.executeCommand, (_event, request: unknown) =>
     dispatchPluginCommand(request),
   );
+  ipcMain.handle(PLUGIN_CHANNELS.openFolder, async () => {
+    const folderPath = getPluginsDir();
+    const error = await shell.openPath(folderPath);
+    return {
+      ok: !error,
+      path: folderPath,
+      error: error || undefined,
+    };
+  });
 
   // Renderer asks to be subscribed to plugin list changes before listening.
   ipcMain.on(PLUGIN_CHANNELS.changed, (event) => {

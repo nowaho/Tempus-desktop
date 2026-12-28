@@ -49,8 +49,8 @@ guide and how to consume the SDK from an external plugin project.
 7. Complete a session in Tempus. The plugin logs
    `[plugin:log-test] [log] [<prefix>] session.completed: ...` in the main
    process console and updates its view and page in every subscribed window.
-8. Connect an MCP client to Tempus (Settings -> MCP -> **Connect to OpenCode**,
-   or run `dist-electron/mcp/index.js` yourself). While the plugin is active,
+8. Connect an MCP client to Tempus (configure it manually, or run
+   `dist-electron/mcp/index.js` yourself). While the plugin is active,
    `tools/list` includes `log-test__status` alongside the built-in
    `list_sessions` and `add_session` tools. Calling
    `log-test__status` with `{ "limit": 3 }` returns today's focus time and the

@@ -15,7 +15,6 @@ import {
   listMcpTools,
   subscribeMcpToolsChanged,
 } from "#/features/plugin-manager/model/mcp";
-import { registerMcpIntegrationHandlers } from "./integration";
 
 let mcpServer: net.Server | null = null;
 let backgroundMcpEnabled = false;
@@ -130,8 +129,6 @@ export function startMcpServer(): void {
   ipcMain.on(MCP_CHANNELS.backgroundMode, (_event, enabled: boolean) => {
     backgroundMcpEnabled = Boolean(enabled);
   });
-
-  registerMcpIntegrationHandlers();
 }
 
 async function handleClientRequest(

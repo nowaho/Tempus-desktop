@@ -12,6 +12,7 @@ export const PLUGIN_CHANNELS = {
   viewChanged: "plugins:view-changed",
   action: "plugins:action",
   executeCommand: "plugins:execute-command",
+  openFolder: "plugins:openFolder",
 } as const;
 
 export interface PluginsApi {
@@ -38,4 +39,9 @@ export interface PluginsApi {
     commandId: string,
     args?: unknown,
   ) => Promise<unknown>;
+  openFolder: () => Promise<{
+    ok: boolean;
+    path: string;
+    error?: string;
+  }>;
 }
