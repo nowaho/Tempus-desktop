@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { twMerge } from "tailwind-merge";
 import {
   BarElement,
   CategoryScale,
@@ -12,6 +11,7 @@ import { Bar } from "react-chartjs-2";
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
 import { useSessionsActiveChart } from "../model";
 import type { SessionsActiveChartProps } from "../model";
+import { cn } from "@/shared/lib/utils";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
@@ -139,7 +139,7 @@ export function SessionsActiveChart({
 
   return (
     <section
-      className={twMerge(
+      className={cn(
         "flex h-[300px] w-full min-w-0 flex-col rounded-[24px] border border-border bg-surface p-5 sm:p-6",
         className,
       )}

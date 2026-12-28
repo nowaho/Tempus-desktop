@@ -1,6 +1,5 @@
 import { X } from "lucide-react";
 import { useId, useRef, type RefCallback } from "react";
-import { twMerge } from "tailwind-merge";
 import type { Activity } from "../types";
 import { Button } from "@/shared/ui";
 import {
@@ -11,6 +10,7 @@ import {
   SelectValue,
 } from "@/shared/ui";
 import { Icon } from "@/shared/ui/self";
+import { cn } from "@/shared/lib/utils";
 
 const NO_ACTIVITY = "__no_activity__";
 
@@ -51,7 +51,7 @@ export function ActivitySelectInput({
   const inline = variant === "inline";
 
   return (
-    <div className={twMerge(inline && "flex items-center gap-2", className)}>
+    <div className={cn(inline && "flex items-center gap-2", className)}>
       {label && <label htmlFor={id}>{label}</label>}
       <Select
         name={name}
@@ -68,7 +68,7 @@ export function ActivitySelectInput({
           aria-label={label ? undefined : ariaLabel}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={twMerge(
+          className={cn(
             inline
               ? "gap-3 rounded-2xl bg-[var(--background)] px-[26px] text-[16px] font-bold"
               : "w-full",
@@ -87,7 +87,7 @@ export function ActivitySelectInput({
           {!inline && <SelectItem value={NO_ACTIVITY}>No activity</SelectItem>}
           {activities.map((activity) => (
             <SelectItem key={activity.id} value={activity.id}>
-              <span className={twMerge("flex items-center", inline ? "gap-3" : "gap-2")}>
+              <span className={cn("flex items-center", inline ? "gap-3" : "gap-2")}>
                 {activity.icon && <Icon name={activity.icon} />}
                 {activity.name}
               </span>

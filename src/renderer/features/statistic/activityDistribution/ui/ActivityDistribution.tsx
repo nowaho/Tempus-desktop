@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { twMerge } from "tailwind-merge";
 import {
   ArcElement,
   Chart as ChartJS,
@@ -9,6 +8,7 @@ import {
 import { Doughnut } from "react-chartjs-2";
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
 import type { ActivityDistributionProps } from "../model";
+import { cn } from "@/shared/lib/utils";
 
 ChartJS.register(ArcElement, Tooltip);
 
@@ -100,7 +100,7 @@ export function ActivityDistribution({
 
   return (
     <section
-      className={twMerge(
+      className={cn(
         "flex h-[370px] max-h-[370px] w-[370px] max-w-[370px] shrink-0 items-center justify-center rounded-[24px] border border-border bg-transparent p-5",
         className,
       )}

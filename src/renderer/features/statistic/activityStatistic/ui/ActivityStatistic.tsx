@@ -9,8 +9,8 @@ import {
 } from "@/shared/ui";
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
 import { getPercent } from "@/shared/lib/utils/percent";
-import { twMerge } from "tailwind-merge";
 import type { ActivityStatisticItem, ActivityStatisticProps } from "../model";
+import { cn } from "@/shared/lib/utils";
 
 const MAX_VISIBLE_ITEMS = 8;
 
@@ -40,7 +40,7 @@ export function ActivityStatistic({
 
   return (
     <div
-      className={twMerge(
+      className={cn(
         "relative flex h-[370px] max-h-[370px] w-full max-w-[640px] shrink-0 flex-col rounded-2xl border border-border px-5 py-[30px]",
         className,
       )}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/shared/lib/utils";
 
 export interface StatisticCardProps {
   title: string;
@@ -17,7 +17,7 @@ export function StatisticCard({
 }: StatisticCardProps) {
   return (
     <section
-      className={twMerge(
+      className={cn(
         "flex h-[200px] w-full min-w-0 flex-col rounded-[24px] border border-border bg-surface p-5 sm:p-6",
         className,
       )}

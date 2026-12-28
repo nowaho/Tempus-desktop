@@ -1,6 +1,6 @@
-import { twMerge } from "tailwind-merge";
 import { Button } from "@/shared/ui";
 import { useSessionTimerControls } from "../model/useSessionTimerControls";
+import { cn } from "@/shared/lib/utils";
 
 export function SessionTimerControls({ className }: { className?: string }) {
   const controls = useSessionTimerControls();
@@ -11,7 +11,7 @@ export function SessionTimerControls({ className }: { className?: string }) {
 
   return (
     <div
-      className={twMerge("flex items-center gap-3", className)}
+      className={cn("flex items-center gap-3", className)}
       role="group"
       aria-label="Focus timer controls"
     >
