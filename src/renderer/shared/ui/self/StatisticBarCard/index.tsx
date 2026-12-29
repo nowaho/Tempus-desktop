@@ -1,4 +1,4 @@
-import { cn } from "@/shared/lib/utils";
+import { twMerge } from "tailwind-merge";
 
 const totalFormatter = new Intl.NumberFormat("en-US");
 
@@ -95,7 +95,7 @@ export function  StatisticBarCard({
 
   return (
     <section
-      className={cn(
+      className={twMerge(
         "flex h-[200px] w-full min-w-0 flex-col rounded-[24px] border border-border bg-surface p-5 sm:p-6",
         className,
       )}
@@ -119,7 +119,7 @@ export function  StatisticBarCard({
             </span>
             {trend && (
               <span
-                className={cn(
+                className={twMerge(
                   "truncate text-xs leading-none",
                   trend.className,
                 )}
@@ -150,7 +150,7 @@ export function  StatisticBarCard({
                   >
                     <div className="flex h-16 w-full items-end justify-center">
                       <div
-                        className={cn(
+                        className={twMerge(
                           "w-full max-w-8 rounded-[4px] transition-colors",
                           isMax
                             ? "bg-[var(--chart-bar)]"

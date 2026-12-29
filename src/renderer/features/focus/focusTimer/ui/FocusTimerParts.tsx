@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
+import { twMerge } from "tailwind-merge";
 import { formatTime } from "@/shared/lib/utils/formatTime";
 import {
   FocusTimerContext,
   useFocusTimerContext,
   type FocusTimerState,
 } from "../model";
-import { cn } from "@/shared/lib/utils";
 
 export interface FocusTimerRootProps {
   state: FocusTimerState;
@@ -32,7 +32,7 @@ export function Title({
   className,
 }: {children?: ReactNode, className?: string}) {
   return (
-    <p className={cn("pointer-events-none", className)}>{children}</p>
+    <p className={twMerge("pointer-events-none", className)}>{children}</p>
   );
 }
 
@@ -41,7 +41,7 @@ export function Display({ className, style }: {className?: string; style?: CSSPr
   return (
     <p
       style={style}
-      className={cn(
+      className={twMerge(
         "pointer-events-none font-bold text-[64px] leading-none",
         className,
       )}
@@ -56,7 +56,7 @@ export function PauseDuration({ className }: {className?: string}) {
   if (!isRunning) return null;
   return (
     <p
-      className={cn(
+      className={twMerge(
         "pointer-events-none text-[16px] text-[var(--foreground-secondary)]",
         className,
       )}

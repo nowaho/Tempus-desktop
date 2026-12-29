@@ -1,3 +1,4 @@
+import { twMerge } from "tailwind-merge";
 import { FocusTimer, useFocusTimer } from "@/features/focus/focusTimer";
 import { SessionTimerControls } from "@/features/focus/sessionTimerControls";
 import { usePreference } from "@/shared/model/preferences";
@@ -5,7 +6,6 @@ import { Button } from "@/shared/ui";
 import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import type { Icon } from "shared/types";
 import { useFullTimerPreference } from "../model/useFullTimerPreference";
-import { cn } from "@/shared/lib/utils";
 
 interface MainLayout {
   className?: string;
@@ -15,7 +15,7 @@ interface MainLayout {
 export function MainLayout({ className, children }: MainLayout) {
   return (
     <section
-      className={cn(
+      className={twMerge(
         "flex flex-col items-stretch gap-6 lg:flex-row lg:items-center",
         className,
       )}

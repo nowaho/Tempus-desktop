@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Slot as SlotPrimitive } from "radix-ui";
 import type { VariantProps } from "class-variance-authority";
+import { twMerge } from "tailwind-merge";
 import { buttonVariants } from "./button-variants";
-import { cn } from "@/shared/lib/utils";
 
 export interface ButtonProps
   extends
@@ -19,7 +19,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? SlotPrimitive.Root : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size }), className)}
+        className={twMerge(buttonVariants({ variant, size }), className)}
         ref={ref}
         type={asChild ? undefined : type}
         {...props}

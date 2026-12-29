@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { twMerge } from "tailwind-merge";
 import { FocusTimer, useFocusTimer } from "@/features/focus/focusTimer";
 import { SessionActivitySelect } from "@/features/focus/sessionActivity";
 import { SessionSwitcher } from "@/features/focus/sessionSwitcher";
@@ -6,7 +7,6 @@ import { SessionTimerControls } from "@/features/focus/sessionTimerControls";
 import { useStartFocusSession } from "@/features/focus/startFocusSession";
 import { ROUTES } from "@/shared/model/routes";
 import { Button, Icon } from "@/shared/ui";
-import { cn } from "@/shared/lib/utils";
 
 export function MiniFocusTimer({ className }: { className?: string }) {
   const timer = useFocusTimer();
@@ -20,7 +20,7 @@ export function MiniFocusTimer({ className }: { className?: string }) {
 
   return (
     <section
-      className={cn(
+      className={twMerge(
         "relative flex min-h-[400px] w-full flex-col items-center justify-center p-[20px]",
         className,
       )}
