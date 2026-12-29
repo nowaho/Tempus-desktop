@@ -6,7 +6,7 @@ export const activityFormSchema = z.object({
   icon: z.enum(
     Object.keys(ICONS) as [keyof typeof ICONS, ...(keyof typeof ICONS)[]],
   ),
-  color: z.string().regex(/^#[0-9a-f]{6}$/i, "Choose a color."),
+  color: z.string().regex(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i, "Choose a color."),
   description: z
     .string()
     .trim()

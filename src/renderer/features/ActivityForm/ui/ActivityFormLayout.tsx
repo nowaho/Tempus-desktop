@@ -3,20 +3,8 @@ import { ICONS } from "@/shared/model/icons";
 import {
   Button,
   ColorPicker,
-  ColorPickerArea,
-  ColorPickerAreaThumb,
-  ColorPickerContent,
-  ColorPickerControl,
-  ColorPickerInput,
-  ColorPickerSlider,
-  ColorPickerSwatchPreview,
-  ColorPickerTrigger,
-  ColorPickerView,
   Icon,
   Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
   Label,
   Select,
   SelectContent,
@@ -196,54 +184,20 @@ export function Color() {
       <Controller
         control={form.control}
         name="color"
-        render={({ field }) => {
-          const colorValue = /^#[0-9a-f]{6}$/i.test(field.value)
-            ? field.value
-            : "#3B82F6";
-          return (
-            <ColorPicker
-              value={colorValue}
-              onValueChange={({ value }) =>
-                field.onChange(value.toString("hex"))
-              }
-              onBlur={field.onBlur}
-              format="hsla"
-              disabled={isSubmitting}
-              invalid={!!errors.color}
-              className="w-full max-w-64"
-            >
-              <ColorPickerControl>
-                <InputGroup className="h-11 rounded-xl">
-                  <InputGroupAddon>
-                    <ColorPickerTrigger className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      <ColorPickerSwatchPreview className="size-6 rounded-md" />
-                    </ColorPickerTrigger>
-                  </InputGroupAddon>
-                  <ColorPickerInput asChild>
-                    <InputGroupInput
-                      id={`${id}-color`}
-                      ref={field.ref}
-                      aria-label="Activity color"
-                      aria-invalid={!!errors.color}
-                      aria-describedby={
-                        errors.color ? `${id}-color-error` : undefined
-                      }
-                      className="font-mono uppercase"
-                    />
-                  </ColorPickerInput>
-                </InputGroup>
-              </ColorPickerControl>
-              <ColorPickerContent>
-                <ColorPickerArea>
-                  <ColorPickerAreaThumb />
-                </ColorPickerArea>
-                <ColorPickerView format="hsla">
-                  <ColorPickerSlider channel="hue" />
-                </ColorPickerView>
-              </ColorPickerContent>
-            </ColorPicker>
-          );
-        }}
+        render={({ field }) => (
+          <ColorPicker
+            ref={field.ref}
+            label="Activity color"
+            value={field.value}
+            fallback="#3B82F6"
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            id={`${id}-color`}
+            disabled={isSubmitting}
+            invalid={!!errors.color}
+            aria-describedby={errors.color ? `${id}-color-error` : undefined}
+          />
+        )}
       />
       <FieldError name="color" />
     </div>

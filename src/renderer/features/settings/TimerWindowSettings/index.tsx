@@ -13,18 +13,6 @@ import {
   PreferenceRow,
   Switch,
   ColorPicker,
-  ColorPickerArea,
-  ColorPickerAreaThumb,
-  ColorPickerContent,
-  ColorPickerControl,
-  ColorPickerInput,
-  ColorPickerSlider,
-  ColorPickerSwatchPreview,
-  ColorPickerTrigger,
-  ColorPickerView,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
 } from "@/shared/ui";
 
 const { min, max } = TIMER_WINDOW_TEXT_SIZE_LIMITS;
@@ -88,46 +76,16 @@ export function TimerWindowSettings() {
           <Controller
             control={form.control}
             name="backgroundColor"
-            render={({ field }) => {
-              const colorValue = /^#[0-9a-f]{6}$/i.test(field.value)
-                ? field.value
-                : "#121212";
-              return (
-                <ColorPicker
-                  value={colorValue}
-                  onValueChange={({ value }) =>
-                    field.onChange(value.toString("hex"))
-                  }
-                  onBlur={field.onBlur}
-                  format="hsla"
-                  className="w-full max-w-64"
-                >
-                  <ColorPickerControl>
-                    <InputGroup className="h-11 rounded-xl">
-                      <InputGroupAddon>
-                        <ColorPickerTrigger className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          <ColorPickerSwatchPreview className="size-6 rounded-md" />
-                        </ColorPickerTrigger>
-                      </InputGroupAddon>
-                      <ColorPickerInput asChild>
-                        <InputGroupInput
-                          aria-label="Mini timer background color"
-                          className="font-mono uppercase"
-                        />
-                      </ColorPickerInput>
-                    </InputGroup>
-                  </ColorPickerControl>
-                  <ColorPickerContent>
-                    <ColorPickerArea>
-                      <ColorPickerAreaThumb />
-                    </ColorPickerArea>
-                    <ColorPickerView format="hsla">
-                      <ColorPickerSlider channel="hue" />
-                    </ColorPickerView>
-                  </ColorPickerContent>
-                </ColorPicker>
-              );
-            }}
+            render={({ field }) => (
+              <ColorPicker
+                ref={field.ref}
+                label="Mini timer background color"
+                value={field.value}
+                fallback="#121212"
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
           />
         )}
       </PreferenceRow>
@@ -136,46 +94,16 @@ export function TimerWindowSettings() {
           <Controller
             control={form.control}
             name="fontColor"
-            render={({ field }) => {
-              const colorValue = /^#[0-9a-f]{6}$/i.test(field.value)
-                ? field.value
-                : "#fafafa";
-              return (
-                <ColorPicker
-                  value={colorValue}
-                  onValueChange={({ value }) =>
-                    field.onChange(value.toString("hex"))
-                  }
-                  onBlur={field.onBlur}
-                  format="hsla"
-                  className="w-full max-w-64"
-                >
-                  <ColorPickerControl>
-                    <InputGroup className="h-11 rounded-xl">
-                      <InputGroupAddon>
-                        <ColorPickerTrigger className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          <ColorPickerSwatchPreview className="size-6 rounded-md" />
-                        </ColorPickerTrigger>
-                      </InputGroupAddon>
-                      <ColorPickerInput asChild>
-                        <InputGroupInput
-                          aria-label="Mini timer font color"
-                          className="font-mono uppercase"
-                        />
-                      </ColorPickerInput>
-                    </InputGroup>
-                  </ColorPickerControl>
-                  <ColorPickerContent>
-                    <ColorPickerArea>
-                      <ColorPickerAreaThumb />
-                    </ColorPickerArea>
-                    <ColorPickerView format="hsla">
-                      <ColorPickerSlider channel="hue" />
-                    </ColorPickerView>
-                  </ColorPickerContent>
-                </ColorPicker>
-              );
-            }}
+            render={({ field }) => (
+              <ColorPicker
+                ref={field.ref}
+                label="Mini timer font color"
+                value={field.value}
+                fallback="#fafafa"
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
           />
         )}
       </PreferenceRow>
