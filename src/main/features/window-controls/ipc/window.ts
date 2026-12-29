@@ -48,7 +48,7 @@ function toggleTimerWindow() {
     maximizable: false,
     fullscreenable: false,
     alwaysOnTop: false,
-    backgroundColor: "#050505",
+    transparent: true,
     show: false,
     webPreferences: {
       preload: path.join(import.meta.dirname, "../preload/index.cjs"),

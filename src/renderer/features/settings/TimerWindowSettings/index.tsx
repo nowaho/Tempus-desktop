@@ -1,64 +1,31 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, Controller } from "react-hook-form";
-import { z } from "zod";
+import { useState } from "react";
 import {
   TIMER_WINDOW_TEXT_SIZE_LIMITS,
   timerWindowPreferenceText,
-  usePreference,
+  setPreference,
+  usePreferences,
 } from "@/shared/model/preferences";
-import { showNotification } from "@/shared/model/notification";
-import {
-  Button,
-  Input,
-  PreferenceRow,
-  Switch,
-  ColorPicker,
-} from "@/shared/ui";
+import { Input, PreferenceRow, Switch, ColorPicker } from "@/shared/ui";
 
 const { min, max } = TIMER_WINDOW_TEXT_SIZE_LIMITS;
 
-const timerWindowFormSchema = z.object({
-  textSize: z.number().int().min(min).max(max),
-  backgroundColor: z.string(),
-  fontColor: z.string(),
-});
-
-type TimerWindowFormValues = z.infer<typeof timerWindowFormSchema>;
-
 export function TimerWindowSettings() {
-  const [textSize, setTextSize] = usePreference("timerWindow", "textSize");
-  const [resizeToText, setResizeToText] = usePreference(
-    "timerWindow",
-    "resizeToText",
-  );
-  const [backgroundColor, setBackgroundColor] = usePreference(
-    "timerWindow",
-    "backgroundColor",
-  );
-  const [fontColor, setFontColor] = usePreference(
-    "timerWindow",
-    "fontColor",
-  );
-
-  const form = useForm<TimerWindowFormValues>({
-    resolver: zodResolver(timerWindowFormSchema),
-    defaultValues: {
-      textSize,
-      backgroundColor: backgroundColor || "",
-      fontColor: fontColor || "",
-    },
+  const timer = usePreferences("timerWindow");
+  const [colorDefaults] = useState(() => {
+    const theme = getComputedStyle(document.documentElement);
+    return {
+      backgroundColor: theme.getPropertyValue("--surface").trim() || "#0b0b0b",
+      fontColor: theme.getPropertyValue("--foreground").trim() || "#fafafa",
+    };
   });
 
-  const handleSubmit = form.handleSubmit((data) => {
-    setTextSize(data.textSize);
-    setBackgroundColor(data.backgroundColor);
-    setFontColor(data.fontColor);
-    showNotification({
-      title: "Mini timer settings updated",
-      message: "Mini timer preferences saved successfully.",
-      type: "success",
-    });
-  });
+  function applyTextSize(input: HTMLInputElement) {
+    if (input.validity.valid) {
+      setPreference("timerWindow", "textSize", input.valueAsNumber);
+    } else {
+      input.value = String(timer.textSize);
+    }
+  }
 
   return (
     <>
@@ -66,75 +33,47 @@ export function TimerWindowSettings() {
         {(controlProps) => (
           <Switch
             {...controlProps}
-            checked={resizeToText}
-            onCheckedChange={(checked) => setResizeToText(checked)}
+            checked={timer.resizeToText}
+            onCheckedChange={(checked) =>
+              setPreference("timerWindow", "resizeToText", checked)
+            }
           />
         )}
       </PreferenceRow>
-      <PreferenceRow {...timerWindowPreferenceText.backgroundColor}>
-        {() => (
-          <Controller
-            control={form.control}
-            name="backgroundColor"
-            render={({ field }) => (
-              <ColorPicker
-                ref={field.ref}
-                label="Mini timer background color"
-                value={field.value}
-                fallback="#121212"
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-        )}
-      </PreferenceRow>
-      <PreferenceRow {...timerWindowPreferenceText.fontColor}>
-        {() => (
-          <Controller
-            control={form.control}
-            name="fontColor"
-            render={({ field }) => (
-              <ColorPicker
-                ref={field.ref}
-                label="Mini timer font color"
-                value={field.value}
-                fallback="#fafafa"
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-        )}
-      </PreferenceRow>
-      <form onSubmit={handleSubmit}>
-        <PreferenceRow
-          {...timerWindowPreferenceText.textSize}
-          className="max-sm:grid-cols-1"
-        >
+      {(["backgroundColor", "fontColor"] as const).map((name) => (
+        <PreferenceRow key={name} {...timerWindowPreferenceText[name]}>
           {(controlProps) => (
-            <div className="flex items-center gap-2">
-              <Input
-                {...controlProps}
-                {...form.register("textSize", { valueAsNumber: true })}
-                type="number"
-                min={min}
-                max={max}
-                step={1}
-                required
-                className="w-28"
-              />
-              <Button
-                type="submit"
-                variant="outline"
-                className="h-9 rounded-md px-3 py-0 text-sm"
-              >
-                Apply
-              </Button>
-            </div>
+            <ColorPicker
+              {...controlProps}
+              label={timerWindowPreferenceText[name].title}
+              value={timer[name]}
+              fallback={colorDefaults[name]}
+              onValueChange={(hex) => setPreference("timerWindow", name, hex)}
+            />
           )}
         </PreferenceRow>
-      </form>
+      ))}
+      <PreferenceRow
+        {...timerWindowPreferenceText.textSize}
+        className="max-sm:grid-cols-1"
+      >
+        {(controlProps) => (
+          <Input
+            {...controlProps}
+            type="number"
+            defaultValue={timer.textSize}
+            min={min}
+            max={max}
+            step={1}
+            required
+            className="w-28"
+            onBlur={(event) => applyTextSize(event.currentTarget)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") applyTextSize(event.currentTarget);
+            }}
+          />
+        )}
+      </PreferenceRow>
     </>
   );
 }
