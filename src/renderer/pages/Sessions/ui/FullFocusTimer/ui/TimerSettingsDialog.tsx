@@ -1,7 +1,8 @@
 import { Settings } from "lucide-react";
+import { TimerWindowSettings } from "@/features/settings";
 import { SessionsPreference } from "@/widgets/SessionsPreference";
-import { Button } from "@/shared/ui";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -27,6 +28,12 @@ export function TimerSettingsDialog() {
         <div className="mt-3 divide-y divide-border">
           <SessionsPreference />
         </div>
+        <section className="mt-4 border-t border-border pt-5">
+          <h3 className="text-xl font-semibold">Mini timer</h3>
+          <div className="mt-2 divide-y divide-border">
+            <TimerWindowSettings />
+          </div>
+        </section>
       </DialogContent>
     </Dialog>
   );

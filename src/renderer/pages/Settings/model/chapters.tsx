@@ -12,10 +12,10 @@ export interface SettingsChapterConfig {
 }
 
 export const settingsChapters: readonly SettingsChapterConfig[] = [
-  { id: "sessions", title: "Sessions", Widget: SessionsPreference },
-  { id: "mcp", title: "MCP Agent", Widget: McpPreference },
-  { id: "mini-timer", title: "Mini timer", Widget: TimerWindowSettings },
   { id: "fast-start", title: "Fast start", Widget: FastStartPreference },
+  { id: "sessions", title: "Sessions", Widget: SessionsPreference },
+  { id: "mini-timer", title: "Mini timer", Widget: TimerWindowSettings },
   { id: "shortcuts", title: "Shortcuts", Widget: ShortcutSettings },
+  { id: "mcp", title: "MCP Agent", Widget: McpPreference },
   { id: "plugins", title: "Plugins", Widget: PluginsPreference },
 ];
