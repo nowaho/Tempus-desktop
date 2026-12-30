@@ -1,1 +1,1 @@
-export { Icon, type IconProps } from './Icon.tsx'
+export { Icon, MaskedIcon, type IconProps } from './Icon.tsx'

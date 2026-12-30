@@ -1,12 +1,13 @@
 import logo from "/Logo.png";
 import desktopIcon from "/compact.svg";
+import { MaskedIcon } from "@/shared/ui";
 
 export function SidebarBrand({ compact }: { compact: boolean }) {
-  return (
-    <img
-      src={compact ? desktopIcon : logo}
-      alt="Tempus"
-      className={`shrink-0 max-w-none ${compact ? "h-[48px] w-[48px] self-center object-contain" : "h-[43px] w-[189px]"}`}
-    />
-  );
+  if (compact) {
+    return (
+      <MaskedIcon src={desktopIcon} label="Tempus" width={48} height={48} className="self-center" />
+    );
+  }
+
+  return <img src={logo} alt="Tempus" className="h-[43px] w-[189px] shrink-0 max-w-none" />;
 }
