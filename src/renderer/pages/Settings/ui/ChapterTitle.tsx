@@ -15,7 +15,7 @@ export function ChapterTitle({ id, title, className }: ChapterTitleProps) {
       {title}
       <span
         aria-hidden="true"
-        className="ml-1 inline-block text-purple-500 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        className="ml-1 inline-block text-chapter-anchor opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       >
         #
       </span>

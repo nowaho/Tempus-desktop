@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Activity } from "@/entities/Activity";
 import { activityFormSchema, type FormValues } from "./activityFormSchema";
 
+export const DEFAULT_ACTIVITY_COLOR = "#3B82F6";
+
 export interface ActivityFormProps {
   onSubmit?: (data: FormValues) => void | Promise<void>;
   activity?: Activity;
@@ -16,7 +18,7 @@ export function useActivityForm({ onSubmit, activity }: ActivityFormProps) {
     defaultValues: {
       name: activity?.name ?? "",
       icon: activity?.icon ?? "Lightning",
-      color: activity?.color ?? "#3B82F6",
+      color: activity?.color ?? DEFAULT_ACTIVITY_COLOR,
       description: activity?.description ?? "",
       plannedMinutes: activity?.plannedMinutes ?? 60,
     },

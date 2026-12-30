@@ -201,7 +201,7 @@ export function NowMarker({ position, time }: { position: string; time: number }
       className="pointer-events-none absolute inset-y-0 z-20 border-l border-danger"
       style={{ left: position }}
     >
-      <span className="absolute -top-6 right-0 rounded bg-danger px-1 py-0.5 text-[10px] font-semibold text-white">
+      <span className="absolute -top-6 right-0 rounded bg-danger px-1 py-0.5 text-[10px] font-semibold text-danger-foreground">
         {formatClockTime(time)}
       </span>
     </div>

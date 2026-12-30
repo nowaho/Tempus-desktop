@@ -61,7 +61,7 @@ export function ColorPicker({
               >
                 <span className="relative size-6 overflow-hidden rounded-md shadow-xs">
                   <Picker.TransparencyGrid />
-                  <Picker.ValueSwatch className="size-full rounded-md border border-black/15" />
+                  <Picker.ValueSwatch className="size-full rounded-md border border-picker-swatch/15" />
                 </span>
               </PopoverTrigger>
               <PopoverContent
@@ -72,7 +72,7 @@ export function ColorPicker({
               >
                 <Picker.Area className="relative h-36 w-full rounded-lg">
                   <Picker.AreaBackground className="absolute! inset-0 rounded-[inherit]" />
-                  <Picker.AreaThumb className="size-4 rounded-full border-2 border-white shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                  <Picker.AreaThumb className="size-4 rounded-full border-2 border-picker-thumb shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                 </Picker.Area>
                 <div className="flex flex-col gap-1">
                   {(["hue", "alpha"] as const).map((channel) => (
@@ -86,7 +86,7 @@ export function ColorPicker({
                           <Picker.TransparencyGrid className="rounded-full" />
                         )}
                         <Picker.ChannelSliderTrack className="size-full rounded-full">
-                          <Picker.ChannelSliderThumb className="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                          <Picker.ChannelSliderThumb className="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-picker-thumb shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                         </Picker.ChannelSliderTrack>
                       </div>
                     </Picker.ChannelSlider>

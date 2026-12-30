@@ -21,7 +21,7 @@ export function SessionBar({ item, now, onSessionClick }: SessionBarProps) {
           type="button"
           onClick={() => onSessionClick?.(session)}
           aria-label={`${session.title}, ${formatDate(session.startedAt)}`}
-          className="absolute z-10 h-7 overflow-hidden rounded-lg px-2 text-left text-xs font-semibold text-white shadow-sm focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="absolute z-10 h-7 overflow-hidden rounded-lg px-2 text-left text-xs font-semibold text-on-activity shadow-sm focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           style={{
             left: `${left}%`,
             width: `${width}%`,

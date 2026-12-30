@@ -21,6 +21,7 @@ import {
   useActivityFormContext,
 } from "../model/useActivityFormContext";
 import {
+  DEFAULT_ACTIVITY_COLOR,
   useActivityForm,
   type ActivityFormProps,
 } from "../model/useActivityForm";
@@ -189,7 +190,7 @@ export function Color() {
             ref={field.ref}
             label="Activity color"
             value={field.value}
-            fallback="#3B82F6"
+            fallback={DEFAULT_ACTIVITY_COLOR}
             onValueChange={field.onChange}
             onBlur={field.onBlur}
             id={`${id}-color`}

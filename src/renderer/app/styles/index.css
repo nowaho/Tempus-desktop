@@ -36,6 +36,12 @@
   --color-info: var(--info);
   --color-success: var(--success);
   --color-best: var(--best);
+  --color-chapter-anchor: var(--chapter-anchor);
+  --color-on-activity: var(--on-activity);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-emphasis: var(--emphasis);
+  --color-picker-thumb: var(--picker-thumb);
+  --color-picker-swatch: var(--picker-swatch);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -99,6 +105,8 @@
 
   /* Blue — used for the best focus index */
   --palette-blue-400: #60a5fa;
+  --palette-yellow-400: #facc15;
+  --palette-purple-500: oklch(62.7% 0.265 303.9);
 
   /* ---------------------------------------------------------------------- */
   /* Layer 2 — semantic tokens                                              */
@@ -114,11 +122,14 @@
   --titlebar: var(--palette-black);
   --titlebar-hover: var(--palette-gray-850);
   --titlebar-close-hover: var(--palette-red-700);
-  --field-background: rgb(0 0 0 / 0.2);
-  --overlay: rgb(0 0 0 / 0.7);
+  --field-background: color-mix(in srgb, var(--palette-black) 20%, transparent);
+  --overlay: color-mix(in srgb, var(--palette-black) 70%, transparent);
 
   /* Text */
   --foreground: var(--palette-gray-50);
+  --emphasis: var(--palette-white);
+  --chapter-anchor: var(--palette-purple-500);
+  --on-activity: var(--palette-white);
   --card-foreground: var(--palette-gray-50);
   --popover-foreground: var(--palette-gray-50);
   --primary: var(--palette-gray-50);
@@ -141,11 +152,12 @@
   --destructive: var(--palette-red-400);
   --destructive-foreground: var(--palette-gray-50);
   --danger: var(--palette-red-500);
+  --danger-foreground: var(--palette-white);
   --danger-strong: var(--palette-red-400);
   --danger-soft: var(--palette-red-300);
 
   /* Status and unassigned sessions */
-  --warning: #facc15;
+  --warning: var(--palette-yellow-400);
   --info: var(--palette-blue-400);
   --no-activity: var(--palette-gray-400);
   --no-activity-foreground: var(--palette-white);
@@ -167,7 +179,11 @@
   --chart-tooltip-title: var(--palette-gray-100);
   --chart-tooltip-body: var(--palette-gray-200);
   --chart-bar: var(--palette-gray-150);
-  --chart-bar-muted: rgba(217, 217, 217, 0.5);
+  --chart-bar-muted: color-mix(in srgb, var(--chart-bar) 50%, transparent);
+
+  /* Color picker */
+  --picker-thumb: var(--palette-white);
+  --picker-swatch: var(--palette-black);
 
   /* Switch */
   --switch-border: var(--palette-white);
@@ -178,9 +194,9 @@
 
   /* Effects */
   --shadow-color: var(--palette-black);
-  --shadow-toast: 0 12px 32px rgb(0 0 0 / 0.45);
-  --shadow-sticky: 0 8px 24px rgb(0 0 0 / 0.4);
-  --text-shadow-on-color: 0 1px 3px rgb(0 0 0 / 0.8);
+  --shadow-toast: 0 12px 32px color-mix(in srgb, var(--shadow-color) 45%, transparent);
+  --shadow-sticky: 0 8px 24px color-mix(in srgb, var(--shadow-color) 40%, transparent);
+  --text-shadow-on-color: 0 1px 3px color-mix(in srgb, var(--shadow-color) 80%, transparent);
   --scrollbar-thumb: var(--palette-gray-450);
   --scrollbar-thumb-hover: var(--palette-gray-350);
 }

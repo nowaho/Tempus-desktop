@@ -41,7 +41,7 @@ export function ActivityCard({
               size="icon"
               aria-label={`Edit ${name}`}
               title="Edit activity"
-              className="rounded-lg text-[var(--foreground-secondary)] hover:bg-[var(--secondary)]/60 hover:text-white"
+              className="rounded-lg text-[var(--foreground-secondary)] hover:bg-[var(--secondary)]/60 hover:text-emphasis"
               onClick={() => onEdit(activity)}
             >
               <Pencil size={16} strokeWidth={2.5} />

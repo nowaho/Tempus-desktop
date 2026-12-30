@@ -17,7 +17,7 @@ export const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        timer: "rounded-xl border border-white/15 hover:bg-white/10",
+        timer: "rounded-xl border border-emphasis/15 hover:bg-emphasis/10",
         unstyled: "rounded-none font-normal whitespace-normal",
       },
       size: {
