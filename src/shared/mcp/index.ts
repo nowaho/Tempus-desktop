@@ -1,15 +1,4 @@
-export function getMcpChannelPath(): string {
-  const p = (globalThis as any).process;
-  const isWin = p && p.platform === "win32";
-  const user =
-    (p && (p.env?.USER || p.env?.USERNAME)) ||
-    "user";
-  if (isWin) {
-    return `\\\\.\\pipe\\tempus-mcp-${user}`;
-  }
-  const tmp = (p && p.env?.TMPDIR) || "/tmp";
-  return `${tmp}/tempus-mcp-${user}.sock`;
-}
+import type { CreateSessionDto } from "../types/db";
 
 export const MCP_METHODS = {
   listSessions: "list_sessions",
@@ -24,12 +13,12 @@ export type McpMethod = (typeof MCP_METHODS)[keyof typeof MCP_METHODS];
 export interface McpRequestMessage {
   id: string;
   method: McpMethod;
-  params?: any;
+  params?: CreateSessionDto | McpPluginToolCallParams;
 }
 
 export interface McpResponseMessage {
   id: string;
-  result?: any;
+  result?: unknown;
   error?: string;
 }
 

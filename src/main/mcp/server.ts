@@ -1,15 +1,18 @@
 import net from "node:net";
 import fs from "node:fs";
 import { ipcMain } from "electron";
-import { getMcpChannelPath } from "shared/mcp";
+import { z } from "zod";
+import { MCP_METHODS } from "shared/mcp";
+import { getMcpChannelPath, readLines } from "../../mcp/socket";
 import type {
-  McpPluginToolCallParams,
   McpPluginToolsChangedMessage,
-  McpRequestMessage,
   McpResponseMessage,
 } from "shared/mcp";
 import { MCP_CHANNELS } from "shared/ipc/mcp";
-import { getAllSessions, createSession } from "#/entities/session/model/repository";
+import {
+  getAllSessions,
+  createSession,
+} from "#/entities/session/model/repository";
 import { dispatchPluginMcpTool } from "#/features/plugin-manager/model/host";
 import {
   listMcpTools,
@@ -64,46 +67,12 @@ export function startMcpServer(): void {
   }
 
   mcpServer = net.createServer((socket) => {
-    let buffer = "";
-
-    socket.on("close", () => {
-      toolSubscribers.delete(socket);
-    });
-
-    socket.on("data", async (data) => {
-      buffer += data.toString("utf8");
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? ""; // keep incomplete line
-
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        let req: McpRequestMessage;
-        try {
-          req = JSON.parse(line) as McpRequestMessage;
-        } catch (err) {
-          socket.write(
-            JSON.stringify({
-              error: err instanceof Error ? err.message : String(err),
-            }) + "\n",
-          );
-          continue;
-        }
-
-        if (req.method === "subscribe_plugin_tools") {
-          toolSubscribers.add(socket);
-          const res: McpResponseMessage = {
-            id: req.id,
-            result: { tools: listMcpTools() },
-          };
-          socket.write(JSON.stringify(res) + "\n");
-          continue;
-        }
-
-        const res = await handleClientRequest(req);
-        if (!socket.destroyed && socket.writable) {
-          socket.write(JSON.stringify(res) + "\n");
-        }
-      }
+    socket.on("close", () => toolSubscribers.delete(socket));
+    readLines(socket, (line) => {
+      void respond(socket, line).catch((error) => {
+        console.error("MCP response failed:", error);
+        socket.destroy();
+      });
     });
 
     socket.on("error", (err) => {
@@ -131,39 +100,68 @@ export function startMcpServer(): void {
   });
 }
 
-async function handleClientRequest(
-  req: McpRequestMessage,
-): Promise<McpResponseMessage> {
-  try {
-    let result: any = null;
-    if (req.method === "list_sessions") {
-      const paged = getAllSessions();
-      result = paged.items;
-    } else if (req.method === "add_session") {
-      result = createSession(req.params);
-    } else if (req.method === "list_plugin_tools") {
-      result = { tools: listMcpTools() };
-    } else if (req.method === "call_plugin_tool") {
-      const params = req.params as Partial<McpPluginToolCallParams> | undefined;
+const requestSchema = z.object({
+  id: z.string(),
+  method: z.string(),
+  params: z.unknown().optional(),
+});
+
+const sessionSchema = z.object({
+  activityId: z.string().nullable(),
+  title: z.string(),
+  description: z.string().optional(),
+  startedAt: z.int(),
+  endedAt: z.int(),
+});
+
+const pluginCallSchema = z.object({
+  name: z.string().min(1),
+  arguments: z.record(z.string(), z.unknown()).optional(),
+});
+
+function dispatch(
+  socket: net.Socket,
+  { method, params }: z.infer<typeof requestSchema>,
+): unknown {
+  switch (method) {
+    case MCP_METHODS.listSessions:
+      return getAllSessions().items;
+    case MCP_METHODS.addSession: {
+      const session = sessionSchema.parse(params);
       if (
-        params === null ||
-        typeof params !== "object" ||
-        typeof params.name !== "string"
+        session.endedAt <= session.startedAt ||
+        session.endedAt > Date.now()
       ) {
-        throw new Error("call_plugin_tool requires params.name");
+        throw new Error("Invalid session time range.");
       }
-      result = await dispatchPluginMcpTool({
-        name: params.name,
-        arguments: params.arguments,
-      });
-    } else {
-      throw new Error(`Unknown MCP method: ${req.method}`);
+      return createSession(session);
     }
-    return { id: req.id, result };
-  } catch (error) {
-    return {
-      id: req.id,
-      error: error instanceof Error ? error.message : String(error),
-    };
+    case MCP_METHODS.subscribePluginTools:
+      toolSubscribers.add(socket);
+      return { tools: listMcpTools() };
+    case MCP_METHODS.listPluginTools:
+      return { tools: listMcpTools() };
+    case MCP_METHODS.callPluginTool:
+      return dispatchPluginMcpTool(pluginCallSchema.parse(params));
+    default:
+      throw new Error("Unknown MCP method: " + method);
   }
+}
+
+async function respond(socket: net.Socket, line: string) {
+  let id = "";
+  let payload: string;
+  try {
+    const request = requestSchema.parse(JSON.parse(line));
+    id = request.id;
+    const result = await dispatch(socket, request);
+    payload = JSON.stringify({ id, result } satisfies McpResponseMessage);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    payload = JSON.stringify({
+      id,
+      error: message,
+    } satisfies McpResponseMessage);
+  }
+  if (socket.writable) socket.write(payload + "\n");
 }

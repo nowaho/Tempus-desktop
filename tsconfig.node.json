@@ -31,6 +31,7 @@
     "src/app/main",
     "src/app/preload",
     "src/main",
+    "src/mcp",
     "src/shared",
     "packages/plugin-sdk/src",
     "examples/plugins/log-test/src",
