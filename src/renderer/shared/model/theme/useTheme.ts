@@ -4,7 +4,7 @@ import type { readTheme } from "./theme";
 
 type ThemeContextValue = ReturnType<typeof readTheme> & {
   palette: Readonly<Palette> | null;
-  /** Pass null to restore the built-in stylesheet. */
+  /** Save and apply in all windows. Null selects the built-in theme and keeps the saved palette. */
   setPalette: (palette: Palette | null) => void;
 };
 

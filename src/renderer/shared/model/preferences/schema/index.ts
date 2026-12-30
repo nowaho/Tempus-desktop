@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import { appearanceSchema } from "./appearance";
 import { sessionsSchema } from "./sessions";
 import { sidebarSchema } from "./sidebar";
 import { fastStartSchema } from "./fastStart";
@@ -12,6 +13,7 @@ export { DEFAULT_SHORTCUTS, type ShortcutAction } from "./shortcuts";
 export type { ShortcutBinding } from "@/shared/lib/utils/shortcut";
 
 export const preferencesSchema = z.object({
+  appearance: appearanceSchema,
   sessions: sessionsSchema,
   sidebar: sidebarSchema,
   fastStart: fastStartSchema,

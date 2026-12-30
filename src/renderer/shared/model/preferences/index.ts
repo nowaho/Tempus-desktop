@@ -8,7 +8,7 @@ export type {
   ShortcutBinding,
   UiPreferences,
 } from "./schema";
-export { setPreference, usePreference, usePreferences } from "./store";
+export { setPreference, setPreferences, usePreference, usePreferences } from "./store";
 export { loadPreferences } from "./storage";
 export {
   fastStartPreferenceText,

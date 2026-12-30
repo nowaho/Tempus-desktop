@@ -32,7 +32,15 @@ export function setPreference<Group extends PreferenceGroup, Key extends Prefere
   const groupPreferences = preferences[group];
   if (groupPreferences[key] === value) return;
 
-  preferences = { ...preferences, [group]: { ...groupPreferences, [key]: value } };
+  setPreferences(group, { ...groupPreferences, [key]: value });
+}
+
+/** Publish related fields together so other windows receive one consistent update. */
+export function setPreferences<Group extends PreferenceGroup>(
+  group: Group,
+  values: UiPreferences[Group],
+) {
+  preferences = { ...preferences, [group]: values };
   savePreferences(preferences);
   // Notify subscribers in the same renderer after updating the shared value.
   listeners.forEach((listener) => listener());
