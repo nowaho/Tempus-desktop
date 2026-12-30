@@ -40,7 +40,7 @@ export function SessionRow({
         <div
           className="flex min-w-0 items-center gap-2 border-l-[3px] pl-2"
           style={{
-            borderLeftColor: activity?.color ?? "var(--foreground-secondary)",
+            borderLeftColor: activity?.color ?? "var(--no-activity)",
           }}
         >
           {activity && (

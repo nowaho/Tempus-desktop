@@ -8,7 +8,6 @@ import {
 import type { ActivityStatisticItem } from "./types";
 
 const NO_ACTIVITY_ID = "__no_activity__";
-const NO_ACTIVITY_COLOR = "#737373";
 
 /**
  * Builds activity rows with focus time clipped to `range`.
@@ -51,7 +50,6 @@ export function parseActivityStatistic(
     items.push({
       id: NO_ACTIVITY_ID,
       name: "No activity",
-      color: NO_ACTIVITY_COLOR,
       totalMinutes: Math.floor(noActivityMs / 60_000),
     });
   }

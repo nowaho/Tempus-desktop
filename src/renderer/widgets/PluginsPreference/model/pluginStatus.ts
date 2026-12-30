@@ -35,14 +35,14 @@ export function statusLabel(status: PluginStatus): string {
 export function statusClass(status: PluginStatus): string {
   switch (status) {
     case "active":
-      return "border-emerald-500/40 text-emerald-400";
+      return "border-success/40 text-success";
     case "starting":
     case "stopping":
-      return "border-sky-500/40 text-sky-400";
+      return "border-info/40 text-info";
     case "crashed":
       return "border-destructive/40 text-destructive";
     case "needs-confirmation":
-      return "border-yellow-500/40 text-yellow-400";
+      return "border-warning/40 text-warning";
     case "invalid":
       return "border-destructive/40 text-destructive";
     default:

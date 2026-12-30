@@ -31,9 +31,10 @@ export function ActivityDistribution({
         .sort((a, b) => b.time - a.time)
         .map((item) => ({
           ...item,
-          color: item.color ?? chart.tick,
+          // Resolve the fallback at render time so theme changes can recolor cached data.
+          color: item.color ?? chart.noActivity,
         })),
-    [activitiesAndTime, chart.tick],
+    [activitiesAndTime, chart.noActivity],
   );
 
   const slicedTime = useMemo(

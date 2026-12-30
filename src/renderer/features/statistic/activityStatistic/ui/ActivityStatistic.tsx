@@ -31,7 +31,7 @@ export function ActivityStatistic({
       <ActivityProgressBar
         variant="inline"
         label={item.name}
-        color={item.color}
+        color={item.color ?? "var(--no-activity)"}
         percent={getPercent(item.totalMinutes, totalMinutes)}
         timeText={formatMinutes(item.totalMinutes)}
       />

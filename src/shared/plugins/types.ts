@@ -1,5 +1,3 @@
-import type { ThemeContribution } from "./themes";
-
 export const PLUGIN_API_VERSION = 1 as const;
 
 export const PLUGIN_CAPABILITIES = [
@@ -81,7 +79,6 @@ export interface PluginMcpToolContribution {
 }
 
 export interface PluginContributes {
-  themes: ThemeContribution[];
   views: PluginViewContribution[];
   pages: PluginPageContribution[];
   commands: PluginCommandContribution[];

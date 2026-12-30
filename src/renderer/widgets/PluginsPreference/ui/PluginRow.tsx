@@ -108,7 +108,7 @@ export function PluginRow({
         </details>
       )}
       {plugin.status === "needs-confirmation" && (
-        <p className="text-sm text-yellow-400">
+        <p className="text-sm text-warning">
           The plugin code or its permissions changed. Confirm the new
           permissions to enable it again.
         </p>

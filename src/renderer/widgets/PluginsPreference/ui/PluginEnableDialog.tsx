@@ -62,7 +62,7 @@ export function PluginEnableDialog({
             </div>
 
             {needsConfirmation && (
-              <p className="mt-4 text-sm text-yellow-400">
+              <p className="mt-4 text-sm text-warning">
                 The plugin was disabled because its code or permissions changed.
                 Enabling confirms the current version.
               </p>

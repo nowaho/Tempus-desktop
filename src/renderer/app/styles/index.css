@@ -32,6 +32,8 @@
   --color-danger: var(--danger);
   --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-success: var(--success);
   --color-best: var(--best);
   --radius-sm: calc(var(--radius) - 4px);
@@ -44,16 +46,14 @@
  * ============================================================================
  *  DESIGN TOKENS — single source of truth for every UI color in the app.
  * ============================================================================
- *  Design palette: grayscale (black / white / grays) + red for danger only.
- *  Every other color in the app comes from activity data (arbitrary per-activity
- *  colors chosen by the user) and is NOT part of this palette.
+ *  Semantic colors cover surfaces, text, statuses and unassigned sessions.
+ *  Activities with a user-selected color keep their own value.
  *
  *  Layer 1: raw palette  (--palette-*)  -> never used directly in components
  *  Layer 2: semantic     (--background, --surface, --chart-*, ...)
  *  Layer 3: Tailwind     (see `@theme inline` above -> bg-surface, ...)
  *
- *  JS/canvas colors (Chart.js) read the `--chart-*` variables at runtime from
- *  the chart components (canvas cannot resolve CSS classes/vars directly).
+ *  readTheme() resolves colors for Chart.js and timer color inputs.
  *
  *  When adding a new color: add a palette value here, then expose it through a
  *  semantic token. Do not hardcode hex values in components.
@@ -137,14 +137,18 @@
   --input: var(--palette-gray-500);
   --ring: var(--palette-gray-200);
 
-  /* Danger (the only non-gray UI color) */
+  /* Danger */
   --destructive: var(--palette-red-400);
   --destructive-foreground: var(--palette-gray-50);
   --danger: var(--palette-red-500);
   --danger-strong: var(--palette-red-400);
   --danger-soft: var(--palette-red-300);
 
-  /* Success — positive trends */
+  /* Status and unassigned sessions */
+  --warning: #facc15;
+  --info: var(--palette-blue-400);
+  --no-activity: var(--palette-gray-400);
+  --no-activity-foreground: var(--palette-white);
   --success: var(--palette-green-400);
 
   /* Best — maximum focus index */

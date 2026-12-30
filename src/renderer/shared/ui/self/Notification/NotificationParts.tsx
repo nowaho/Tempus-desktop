@@ -44,23 +44,23 @@ const TYPE_STYLES: Record<
   }
 > = {
   success: {
-    container: "border-emerald-500/35",
-    iconWrapper: "bg-emerald-500/15 text-emerald-400",
+    container: "border-success/35",
+    iconWrapper: "bg-success/15 text-success",
     Icon: CheckCircle2,
   },
   error: {
-    container: "border-red-500/35",
-    iconWrapper: "bg-red-500/15 text-red-400",
+    container: "border-danger-strong/35",
+    iconWrapper: "bg-danger-strong/15 text-danger-strong",
     Icon: CircleAlert,
   },
   warning: {
-    container: "border-yellow-500/35",
-    iconWrapper: "bg-yellow-500/15 text-yellow-400",
+    container: "border-warning/35",
+    iconWrapper: "bg-warning/15 text-warning",
     Icon: AlertTriangle,
   },
   info: {
-    container: "border-blue-500/35",
-    iconWrapper: "bg-blue-500/15 text-blue-400",
+    container: "border-info/35",
+    iconWrapper: "bg-info/15 text-info",
     Icon: Info,
   },
 };

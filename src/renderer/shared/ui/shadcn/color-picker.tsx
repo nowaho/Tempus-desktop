@@ -12,7 +12,6 @@ export interface ColorPickerProps extends Pick<
   fallback: string;
   onValueChange: (hex: string) => void;
   invalid?: boolean;
-  opaque?: boolean;
 }
 
 export function ColorPicker({
@@ -22,7 +21,6 @@ export function ColorPicker({
   onValueChange,
   disabled,
   invalid,
-  opaque = false,
   ...inputProps
 }: ColorPickerProps) {
   const hex = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value : fallback;
@@ -77,24 +75,22 @@ export function ColorPicker({
                   <Picker.AreaThumb className="size-4 rounded-full border-2 border-white shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                 </Picker.Area>
                 <div className="flex flex-col gap-1">
-                  {(["hue", "alpha"] as const)
-                    .filter((channel) => !opaque || channel !== "alpha")
-                    .map((channel) => (
-                      <Picker.ChannelSlider
-                        key={channel}
-                        channel={channel}
-                        className="relative cursor-pointer touch-none py-1"
-                      >
-                        <div className="relative h-3 w-full">
-                          {channel === "alpha" && (
-                            <Picker.TransparencyGrid className="rounded-full" />
-                          )}
-                          <Picker.ChannelSliderTrack className="size-full rounded-full">
-                            <Picker.ChannelSliderThumb className="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                          </Picker.ChannelSliderTrack>
-                        </div>
-                      </Picker.ChannelSlider>
-                    ))}
+                  {(["hue", "alpha"] as const).map((channel) => (
+                    <Picker.ChannelSlider
+                      key={channel}
+                      channel={channel}
+                      className="relative cursor-pointer touch-none py-1"
+                    >
+                      <div className="relative h-3 w-full">
+                        {channel === "alpha" && (
+                          <Picker.TransparencyGrid className="rounded-full" />
+                        )}
+                        <Picker.ChannelSliderTrack className="size-full rounded-full">
+                          <Picker.ChannelSliderThumb className="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                        </Picker.ChannelSliderTrack>
+                      </div>
+                    </Picker.ChannelSlider>
+                  ))}
                 </div>
               </PopoverContent>
             </Popover>
@@ -107,14 +103,12 @@ export function ColorPicker({
               className="font-mono uppercase"
             />
           </Picker.ChannelInput>
-          {!opaque && (
-            <InputGroupAddon
-              align="inline-end"
-              className="cursor-default text-sm tabular-nums"
-            >
-              {Math.round(color.getChannelValue("alpha") * 100)}%
-            </InputGroupAddon>
-          )}
+          <InputGroupAddon
+            align="inline-end"
+            className="cursor-default text-sm tabular-nums"
+          >
+            {Math.round(color.getChannelValue("alpha") * 100)}%
+          </InputGroupAddon>
         </InputGroup>
       </Picker.Control>
     </Picker.Root>

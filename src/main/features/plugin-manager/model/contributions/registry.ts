@@ -84,12 +84,6 @@ function listActiveCommands(): PluginCommandSnapshot[] {
 export function getPluginContributions(): PluginContributions {
   return {
     revision,
-    themes: listActivePluginManifests().flatMap((manifest) =>
-      manifest.contributes.themes.map((theme) => ({
-        ...theme,
-        pluginId: manifest.id,
-      })),
-    ),
     views: listPluginViews(),
     pages: listActivePages(),
     commands: listActiveCommands(),

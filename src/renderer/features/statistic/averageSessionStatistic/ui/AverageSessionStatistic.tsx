@@ -52,7 +52,7 @@ export function AverageSessionStatistic({
             <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-foreground">
               <span
                 aria-hidden="true"
-                className="size-2 shrink-0 rounded-full bg-[var(--chart-bar)]"
+                className="size-2 shrink-0 rounded-full bg-[var(--no-activity)]"
                 style={
                   longestSession.activityColor
                     ? { backgroundColor: longestSession.activityColor }

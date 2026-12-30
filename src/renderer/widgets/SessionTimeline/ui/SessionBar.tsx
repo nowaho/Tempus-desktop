@@ -26,7 +26,8 @@ export function SessionBar({ item, now, onSessionClick }: SessionBarProps) {
             left: `${left}%`,
             width: `${width}%`,
             top: row * ROW_HEIGHT,
-            backgroundColor: session.activity?.color || "#737373",
+            backgroundColor: session.activity?.color || "var(--no-activity)",
+            color: session.activity?.color ? undefined : "var(--no-activity-foreground)",
           }}
         >
           <span className="block truncate [text-shadow:var(--text-shadow-on-color)]">{session.title}</span>

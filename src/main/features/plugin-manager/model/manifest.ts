@@ -1,4 +1,3 @@
-import { themeColorsSchema } from "shared/plugins/themes";
 import { z } from "zod";
 import {
   PLUGIN_API_VERSION,
@@ -110,15 +109,8 @@ const settingSchema = z
     }
   });
 
-const themeSchema = z.strictObject({
-  id: pluginIdSchema,
-  title: z.string().trim().min(1).max(64),
-  colors: themeColorsSchema,
-});
-
 const contributesSchema = z
   .object({
-    themes: z.array(themeSchema).max(16).default([]),
     views: z.array(viewSchema).default([]),
     pages: z.array(pageSchema).default([]),
     commands: z.array(commandSchema).default([]),
@@ -126,7 +118,6 @@ const contributesSchema = z
     mcpTools: z.array(mcpToolSchema).default([]),
   })
   .default({
-    themes: [],
     views: [],
     pages: [],
     commands: [],
@@ -164,11 +155,6 @@ export const pluginManifestSchema = z
       }
     };
 
-    checkUnique(
-      manifest.contributes.themes.map((theme) => theme.id),
-      ["contributes", "themes"],
-      "theme",
-    );
     checkUnique(
       manifest.contributes.views.map((view) => view.id),
       ["contributes", "views"],

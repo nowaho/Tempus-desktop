@@ -7,7 +7,7 @@ interface MenuTitleProps {
 
 export function MenuTitle({ image, title }: MenuTitleProps) {
   return (
-    <span className="flex items-center gap-2 p-2  text-white">
+    <span className="flex items-center gap-2 p-2  text-foreground">
       <img {...image} />
       {title}
     </span>
