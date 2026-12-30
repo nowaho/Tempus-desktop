@@ -13,8 +13,10 @@ export {
 export type { ActiveSessionsState } from "./model/activeSessionsSlice";
 export { useCurrentSession } from "./model/useCurrentSession";
 export {
+  getIntervalOverlapMs,
   getOpenSessionPause,
   getSessionPausedMs,
+  getSessionPauseIntervals,
   isSessionPaused,
 } from "./model/sessionFocus";
 export type { SessionPause } from "./model/sessionFocus";

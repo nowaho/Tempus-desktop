@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useSessions } from "@/entities/Session/@x/statistic";
+import { useSessions } from "@/entities/Session";
 import { aggregateSessionsByDay } from "./aggregateSessions";
 
 /** Focus time aggregated for one local day. */

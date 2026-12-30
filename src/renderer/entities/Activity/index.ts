@@ -1,5 +1,4 @@
 export { ActivityCard } from "./ui/ActivityCard";
-export { mockActivities } from "./api";
 export {
   DEFAULT_ACTIVITY_SORT,
   useActivities,

@@ -1,7 +1,4 @@
-import {
-  getSessionPauseIntervals,
-  type Session,
-} from "@/entities/Session/@x/statistic";
+import { getSessionPauseIntervals, type Session } from "@/entities/Session";
 
 /** Half-open time range: `from` inclusive, `to` exclusive (epoch ms). */
 export interface PeriodRange {

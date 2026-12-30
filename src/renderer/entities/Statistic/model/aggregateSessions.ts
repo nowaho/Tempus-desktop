@@ -1,7 +1,4 @@
-import {
-  getIntervalOverlapMs,
-  type Session,
-} from "@/entities/Session/@x/statistic";
+import { getIntervalOverlapMs, type Session } from "@/entities/Session";
 import { getDayEnd } from "./days";
 import { getSessionFocusIntervals } from "./focusIntervals";
 
