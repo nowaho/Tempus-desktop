@@ -133,8 +133,9 @@ export interface PluginCommandSnapshot {
   title: string;
 }
 
-/** Widgets, pages, and commands currently registered in main. */
+/** UI and themes currently registered in main. */
 export interface PluginContributions {
+  themes: import("./themes").ThemeOption[];
   revision: number;
   views: PluginViewSnapshot[];
   pages: PluginPageSnapshot[];

@@ -1,3 +1,4 @@
+import { useTheme } from "@/shared/model/theme";
 import { useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import {
@@ -12,18 +13,6 @@ import type { ActivityDistributionProps } from "../model";
 
 ChartJS.register(ArcElement, Tooltip);
 
-const cssVar = (name: string, fallback: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-  fallback;
-
-const NO_ACTIVITY_COLOR = "#737373";
-
-const CHART_THEME = {
-  tooltipBg: cssVar("--chart-tooltip-bg", "#262626"),
-  tooltipTitle: cssVar("--chart-tooltip-title", "#e5e5e5"),
-  tooltipBody: cssVar("--chart-tooltip-body", "#a3a3a3"),
-};
-
 const totalHoursFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
@@ -34,6 +23,7 @@ export function ActivityDistribution({
   centerLabel = "hours logged",
   className = "",
 }: ActivityDistributionProps) {
+  const { chart } = useTheme();
   const chartItems = useMemo(
     () =>
       activitiesAndTime
@@ -41,9 +31,9 @@ export function ActivityDistribution({
         .sort((a, b) => b.time - a.time)
         .map((item) => ({
           ...item,
-          color: item.color ?? NO_ACTIVITY_COLOR,
+          color: item.color ?? chart.tick,
         })),
-    [activitiesAndTime],
+    [activitiesAndTime, chart.tick],
   );
 
   const slicedTime = useMemo(
@@ -76,9 +66,9 @@ export function ActivityDistribution({
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: CHART_THEME.tooltipBg,
-          titleColor: CHART_THEME.tooltipTitle,
-          bodyColor: CHART_THEME.tooltipBody,
+          backgroundColor: chart.tooltipBg,
+          titleColor: chart.tooltipTitle,
+          bodyColor: chart.tooltipBody,
           displayColors: false,
           callbacks: {
             title: (contexts) =>
@@ -93,7 +83,7 @@ export function ActivityDistribution({
         },
       },
     }),
-    [chartItems, totalTime],
+    [chartItems, totalTime, chart],
   );
 
   const hasData = chartItems.length > 0;

@@ -1,3 +1,4 @@
+import { useTheme } from "@/shared/model/theme";
 import { useMemo } from "react";
 import {
   Chart as ChartJS,
@@ -12,18 +13,6 @@ import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-const cssVar = (name: string, fallback: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-  fallback;
-
-const CHART_THEME = {
-  line: cssVar("--chart-line", "#fafafa"),
-  grid: cssVar("--chart-grid", "#262626"),
-  tick: cssVar("--chart-tick", "#737373"),
-  tooltipBg: cssVar("--chart-tooltip-bg", "#262626"),
-  tooltipTitle: cssVar("--chart-tooltip-title", "#e5e5e5"),
-};
-
 export interface WeeklyChartProps {
   labels: string[];
   hours: number[];
@@ -31,7 +20,8 @@ export interface WeeklyChartProps {
 }
 
 export function WeeklyChart({ labels, hours, barColor }: WeeklyChartProps) {
-  const bar = barColor ?? CHART_THEME.line;
+  const { chart } = useTheme();
+  const bar = barColor ?? chart.line;
 
   const data = useMemo(
     () => ({
@@ -60,9 +50,9 @@ export function WeeklyChart({ labels, hours, barColor }: WeeklyChartProps) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: CHART_THEME.tooltipBg,
-          titleColor: CHART_THEME.tooltipTitle,
-          bodyColor: CHART_THEME.tooltipTitle,
+          backgroundColor: chart.tooltipBg,
+          titleColor: chart.tooltipTitle,
+          bodyColor: chart.tooltipTitle,
           displayColors: false,
           callbacks: {
             title: () => "",
@@ -75,22 +65,22 @@ export function WeeklyChart({ labels, hours, barColor }: WeeklyChartProps) {
         x: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: CHART_THEME.tick, font: { size: 12 } },
+          ticks: { color: chart.tick, font: { size: 12 } },
         },
         y: {
           min: 0,
-          grid: { display: true, color: CHART_THEME.grid },
+          grid: { display: true, color: chart.grid },
           border: { display: false },
           ticks: {
             stepSize: 2,
-            color: CHART_THEME.tick,
+            color: chart.tick,
             font: { size: 12 },
             callback: (value) => `${value}h`,
           },
         },
       },
     }),
-    [],
+    [chart],
   );
 
   return (

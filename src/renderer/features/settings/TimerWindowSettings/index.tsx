@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useTheme } from "@/shared/model/theme";
 import {
   TIMER_WINDOW_TEXT_SIZE_LIMITS,
   timerWindowPreferenceText,
@@ -11,13 +11,7 @@ const { min, max } = TIMER_WINDOW_TEXT_SIZE_LIMITS;
 
 export function TimerWindowSettings() {
   const timer = usePreferences("timerWindow");
-  const [colorDefaults] = useState(() => {
-    const theme = getComputedStyle(document.documentElement);
-    return {
-      backgroundColor: theme.getPropertyValue("--surface").trim() || "#0b0b0b",
-      fontColor: theme.getPropertyValue("--foreground").trim() || "#fafafa",
-    };
-  });
+  const { colorDefaults } = useTheme();
 
   function applyTextSize(input: HTMLInputElement) {
     if (input.validity.valid) {

@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@/app/providers/ThemeProvider";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryProvider>
       <Provider store={store}>
         <SyncProviders />
-        {isTimerWindow ? <TimerWindow /> : <RouterProvider router={router} />}
+        <ThemeProvider>
+          {isTimerWindow ? <TimerWindow /> : <RouterProvider router={router} />}
+        </ThemeProvider>
       </Provider>
     </QueryProvider>
   </StrictMode>,

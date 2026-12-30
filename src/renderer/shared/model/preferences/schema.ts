@@ -1,3 +1,4 @@
+import { customDefaults, themeColorsSchema } from "shared/plugins/themes";
 import { z } from "zod/mini";
 import type { ShortcutBinding } from "@/shared/lib/utils/shortcut";
 
@@ -98,8 +99,14 @@ const mcpPreferencesSchema = z.object({
   backgroundMcp: z.catch(z.boolean(), false),
 });
 
+const appearanceSchema = z.object({
+  themeId: z.catch(z.string().check(z.maxLength(135)), "default"),
+  custom: z.catch(themeColorsSchema, customDefaults),
+});
+
 // Parse missing or invalid groups as empty objects to apply their field defaults.
 export const preferencesSchema = z.object({
+  appearance: z.catch(appearanceSchema, () => appearanceSchema.parse({})),
   sessions: z.catch(sessionsSchema, () => sessionsSchema.parse({})),
   sidebar: z.catch(sidebarSchema, () => sidebarSchema.parse({})),
   fastStart: z.catch(fastStartSchema, () => fastStartSchema.parse({})),

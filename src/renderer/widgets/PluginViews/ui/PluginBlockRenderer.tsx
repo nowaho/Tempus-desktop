@@ -1,3 +1,4 @@
+import { useTheme, type ChartTheme } from "@/shared/model/theme";
 import { useId, useState, type FormEvent } from "react";
 import type { ChartOptions } from "chart.js";
 import { Bar, Line } from "react-chartjs-2";
@@ -218,34 +219,6 @@ function ProgressBlockView({ block }: { block: PluginUiProgressBlock }) {
   );
 }
 
-interface ChartTheme {
-  bar: string;
-  line: string;
-  grid: string;
-  tick: string;
-  tooltipBg: string;
-  tooltipTitle: string;
-}
-
-function cssVar(name: string, fallback: string): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue(name)
-      .trim() || fallback
-  );
-}
-
-function readChartTheme(): ChartTheme {
-  return {
-    bar: cssVar("--chart-bar", "#d9d9d9"),
-    line: cssVar("--chart-line", "#fafafa"),
-    grid: cssVar("--chart-grid", "#262626"),
-    tick: cssVar("--chart-tick", "#737373"),
-    tooltipBg: cssVar("--chart-tooltip-bg", "#262626"),
-    tooltipTitle: cssVar("--chart-tooltip-title", "#e5e5e5"),
-  };
-}
-
 function buildChartOptions(theme: ChartTheme): ChartOptions<"bar"> {
   return {
     responsive: true,
@@ -282,6 +255,7 @@ function buildChartOptions(theme: ChartTheme): ChartOptions<"bar"> {
 }
 
 function ChartBlockView({ block }: { block: PluginUiChartBlock }) {
+  const { chart } = useTheme();
   const labels = block.data.map((point) => point.label);
   const values = block.data.map((point) => point.value);
 
@@ -305,8 +279,8 @@ function ChartBlockView({ block }: { block: PluginUiChartBlock }) {
                 datasets: [
                   {
                     data: values,
-                    borderColor: cssVar("--chart-line", "#fafafa"),
-                    backgroundColor: cssVar("--chart-line", "#fafafa"),
+                    borderColor: chart.line,
+                    backgroundColor: chart.line,
                     borderWidth: 2,
                     pointRadius: 2.5,
                     tension: 0.35,
@@ -315,9 +289,7 @@ function ChartBlockView({ block }: { block: PluginUiChartBlock }) {
                 ],
               }}
               options={
-                buildChartOptions(
-                  readChartTheme(),
-                ) as unknown as ChartOptions<"line">
+                buildChartOptions(chart) as unknown as ChartOptions<"line">
               }
             />
           ) : (
@@ -327,15 +299,15 @@ function ChartBlockView({ block }: { block: PluginUiChartBlock }) {
                 datasets: [
                   {
                     data: values,
-                    backgroundColor: cssVar("--chart-bar", "#d9d9d9"),
-                    hoverBackgroundColor: cssVar("--chart-bar", "#d9d9d9"),
+                    backgroundColor: chart.bar,
+                    hoverBackgroundColor: chart.bar,
                     borderRadius: 4,
                     borderSkipped: false,
                     maxBarThickness: 36,
                   },
                 ],
               }}
-              options={buildChartOptions(readChartTheme())}
+              options={buildChartOptions(chart)}
             />
           )}
         </div>

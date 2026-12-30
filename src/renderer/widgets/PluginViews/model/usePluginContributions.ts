@@ -13,6 +13,7 @@ function errorMessage(error: unknown): string {
 
 const emptyContributions: PluginContributions = {
   revision: 0,
+  themes: [],
   views: [],
   pages: [],
   commands: [],
@@ -24,6 +25,7 @@ const emptyContributions: PluginContributions = {
  * overwriting a newer update.
  */
 export function usePluginContributions(): {
+  themes: PluginContributions["themes"];
   views: PluginViewSnapshot[];
   pages: PluginPageSnapshot[];
   commands: PluginCommandSnapshot[];
@@ -65,6 +67,7 @@ export function usePluginContributions(): {
   }, []);
 
   return {
+    themes: contributions.themes,
     views: contributions.views,
     pages: contributions.pages,
     commands: contributions.commands,

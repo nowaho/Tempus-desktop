@@ -1,3 +1,4 @@
+import { useTheme } from "@/shared/model/theme";
 import { useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import {
@@ -15,18 +16,6 @@ import type { SessionsActiveChartProps } from "../model";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-const cssVar = (name: string, fallback: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-  fallback;
-
-const CHART_THEME = {
-  line: cssVar("--chart-line", "#fafafa"),
-  grid: cssVar("--chart-grid", "#262626"),
-  tick: cssVar("--chart-tick", "#737373"),
-  tooltipBg: cssVar("--chart-tooltip-bg", "#262626"),
-  tooltipTitle: cssVar("--chart-tooltip-title", "#e5e5e5"),
-};
-
 const Y_STEP_CANDIDATES = [1, 2, 4, 6, 12, 24, 60, 120];
 
 /** Picks an hour step that gives roughly 4–5 y-axis intervals. */
@@ -42,6 +31,7 @@ export function SessionsActiveChart({
   range,
   className = "",
 }: SessionsActiveChartProps) {
+  const { chart } = useTheme();
   const { items, totalPauseMinutes, isLoading, error } =
     useSessionsActiveChart(range);
 
@@ -63,8 +53,8 @@ export function SessionsActiveChart({
       datasets: [
         {
           data: items.map((item) => item.hours),
-          backgroundColor: CHART_THEME.line,
-          hoverBackgroundColor: CHART_THEME.line,
+          backgroundColor: chart.line,
+          hoverBackgroundColor: chart.line,
           borderRadius: 4,
           borderSkipped: false,
           barPercentage: 0.6,
@@ -72,7 +62,7 @@ export function SessionsActiveChart({
         },
       ],
     }),
-    [items],
+    [items, chart],
   );
 
   const options = useMemo<ChartOptions<"bar">>(
@@ -84,9 +74,9 @@ export function SessionsActiveChart({
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: CHART_THEME.tooltipBg,
-          titleColor: CHART_THEME.tooltipTitle,
-          bodyColor: CHART_THEME.tooltipTitle,
+          backgroundColor: chart.tooltipBg,
+          titleColor: chart.tooltipTitle,
+          bodyColor: chart.tooltipTitle,
           displayColors: false,
           callbacks: {
             title: (contexts) =>
@@ -110,7 +100,7 @@ export function SessionsActiveChart({
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: CHART_THEME.tick,
+            color: chart.tick,
             font: { size: 12 },
             maxRotation: 0,
             autoSkip: true,
@@ -119,18 +109,18 @@ export function SessionsActiveChart({
         y: {
           min: 0,
           max: yMax,
-          grid: { color: CHART_THEME.grid },
+          grid: { color: chart.grid },
           border: { display: false },
           ticks: {
             stepSize: yStep,
-            color: CHART_THEME.tick,
+            color: chart.tick,
             font: { size: 12 },
             callback: (value) => `${value}h`,
           },
         },
       },
     }),
-    [items, yStep, yMax],
+    [items, yStep, yMax, chart],
   );
 
   const hasData = items.some(
