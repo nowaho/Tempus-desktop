@@ -100,8 +100,6 @@ const mcpPreferencesSchema = z.object({
 
 // Parse missing or invalid groups as empty objects to apply their field defaults.
 export const preferencesSchema = z.object({
-  // Preserve saved palettes when other preferences are written.
-  appearance: z.catch(z.looseObject({}), {}),
   sessions: z.catch(sessionsSchema, () => sessionsSchema.parse({})),
   sidebar: z.catch(sidebarSchema, () => sidebarSchema.parse({})),
   fastStart: z.catch(fastStartSchema, () => fastStartSchema.parse({})),
