@@ -1,37 +1,43 @@
 import type { WebContents } from "electron";
 
-// channel -> set of renderer WebContents subscribed to change notifications
-const subscribers = new Map<string, Set<WebContents>>();
+type Subscription = {
+  channels: Set<string>;
+  onDestroyed: () => void;
+};
 
-/** Register a renderer's WebContents to receive change events on a channel. */
+// All channels for a renderer share a single destruction listener.
+const subscribers = new Map<WebContents, Subscription>();
+
 export function subscribe(channel: string, webContents: WebContents): void {
-  let set = subscribers.get(channel);
-  if (!set) {
-    set = new Set();
-    subscribers.set(channel, set);
+  if (webContents.isDestroyed()) return;
+
+  const existing = subscribers.get(webContents);
+  if (existing) {
+    existing.channels.add(channel);
+    return;
   }
-  set.add(webContents);
-  webContents.on("destroyed", () => {
-    set.delete(webContents);
-    if (set.size === 0) subscribers.delete(channel);
-  });
+
+  const onDestroyed = () => {
+    subscribers.delete(webContents);
+  };
+  subscribers.set(webContents, { channels: new Set([channel]), onDestroyed });
+  webContents.once("destroyed", onDestroyed);
 }
 
-/** Remove a renderer's WebContents from a channel's subscribers. */
 export function unsubscribe(channel: string, webContents: WebContents): void {
-  const set = subscribers.get(channel);
-  if (set) {
-    set.delete(webContents);
-    if (set.size === 0) subscribers.delete(channel);
+  const subscription = subscribers.get(webContents);
+  if (!subscription) return;
+
+  subscription.channels.delete(channel);
+  if (subscription.channels.size === 0) {
+    webContents.off("destroyed", subscription.onDestroyed);
+    subscribers.delete(webContents);
   }
 }
 
-/** Send a change payload to every subscribed renderer on the channel. */
 export function publish(channel: string, payload: unknown): void {
-  const set = subscribers.get(channel);
-  if (!set) return;
-  for (const webContents of set) {
-    if (!webContents.isDestroyed()) {
+  for (const [webContents, { channels }] of subscribers) {
+    if (channels.has(channel) && !webContents.isDestroyed()) {
       webContents.send(channel, payload);
     }
   }
