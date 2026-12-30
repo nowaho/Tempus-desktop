@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { ThemeToken } from "./themeTokens";
 
 // Canvas and color inputs need resolved CSS values from the current window.
@@ -24,8 +23,3 @@ export function readTheme() {
 }
 
 export type ChartTheme = ReturnType<typeof readTheme>["chart"];
-
-export function useTheme() {
-  const [theme] = useState(readTheme);
-  return theme;
-}

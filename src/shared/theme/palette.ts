@@ -24,5 +24,5 @@ export type PaletteKey = keyof Palette;
  * To add an independently editable color, add a field such as `highlight: hex`
  * to paletteSchema. Palette and PaletteKey update automatically.
  * Every palette must supply the new field as #RRGGBB.
- * Map the key in src/renderer/shared/model/themeTokens.ts.
+ * Map the key in src/renderer/shared/model/theme/themeTokens.ts.
  */

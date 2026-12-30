@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { router } from "@/app/router";
 import { SyncProviders } from "@/app/providers/sync";
+import { ThemeProvider } from "@/app/providers/ThemeProvider";
 import { TimerWindow } from "@/pages/TimerWindow/TimerWindow";
 
 import "@/app/styles/index.css";
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryProvider>
       <Provider store={store}>
         <SyncProviders />
-        {isTimerWindow ? <TimerWindow /> : <RouterProvider router={router} />}
+        <ThemeProvider>
+          {isTimerWindow ? <TimerWindow /> : <RouterProvider router={router} />}
+        </ThemeProvider>
       </Provider>
     </QueryProvider>
   </StrictMode>,
