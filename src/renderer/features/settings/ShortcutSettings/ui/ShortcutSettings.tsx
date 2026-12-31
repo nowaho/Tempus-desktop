@@ -11,7 +11,7 @@ import {
   type ShortcutAction,
   type ShortcutBinding,
 } from "@/shared/model/preferences";
-import { Button, PreferenceRow } from "@/shared/ui";
+import { Button, PreferenceRow, ServiceText } from "@/shared/ui";
 import { useShortcutRecorder } from "../model/useShortcutRecorder";
 
 const SHORTCUT_ACTIONS = Object.keys(DEFAULT_SHORTCUTS) as ShortcutAction[];
@@ -129,22 +129,19 @@ export function ShortcutSettings() {
       })}
 
       <div className="flex flex-wrap items-center justify-between gap-4 py-4">
-        <p
-          role={error ? "alert" : "status"}
-          className={cn(
-            "text-sm",
-            error ? "text-destructive" : "text-muted-foreground",
-          )}
-        >
-          {error ??
-            (recording
-              ? "Press a key combination. Escape cancels."
-              : "")}
-        </p>
+        {(error || recording) && (
+          <ServiceText
+            variant={error ? "destructive" : "inform"}
+            role={error ? "alert" : "status"}
+          >
+            {error || "Press a key combination. Escape cancels."}
+          </ServiceText>
+        )}
         <Button
           variant="outline"
           size="sm"
           disabled={isDefault}
+          className="ml-auto"
           onClick={resetAllShortcuts}
         >
           Reset all shortcuts

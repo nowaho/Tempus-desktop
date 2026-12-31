@@ -1,10 +1,11 @@
 import { Upload } from "lucide-react";
 import { Button, ServiceText } from "@/shared/ui";
 import { ImportExample } from "./ImportExample";
+import type { TransferStatus } from "../model/useDataTransfer";
 
 interface ImportOptionsProps {
   busy: boolean;
-  status: string;
+  status: TransferStatus | null;
   onImport: () => void;
 }
 
@@ -22,7 +23,14 @@ export function ImportOptions({ busy, status, onImport }: ImportOptionsProps) {
       >
         <Upload className="size-4" /> Import JSON
       </Button>
-      <p role="status" className="empty:hidden">{status}</p>
+      {status && (
+        <ServiceText
+          variant={status.variant}
+          role={status.variant === "destructive" ? "alert" : "status"}
+        >
+          {status.message}
+        </ServiceText>
+      )}
       <ImportExample />
     </div>
   );
