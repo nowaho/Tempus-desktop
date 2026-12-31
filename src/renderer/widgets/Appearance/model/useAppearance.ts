@@ -2,6 +2,7 @@ import { useState } from "react";
 import { paletteSchema, type Palette, type PaletteKey } from "shared/theme/palette";
 import { setPreference } from "@/shared/model/preferences";
 import { changedColors, useTheme } from "@/shared/model/theme";
+import type { ThemeColors } from "./themeFile";
 
 type Draft = { draft: Palette; preview: Palette };
 
@@ -20,6 +21,18 @@ export function useAppearance() {
 
   function selectTheme(id: string) {
     setPreference("appearance", "themeId", id);
+  }
+
+  function importColors(colors: ThemeColors) {
+    if (!theme.editable) return;
+    if (colors === "default") {
+      setPalette(null);
+      return;
+    }
+    setDrafts((current) => ({
+      ...current,
+      [theme.id]: { draft: colors, preview: colors },
+    }));
   }
 
   function changeColor(key: PaletteKey, value: string) {
@@ -51,6 +64,10 @@ export function useAppearance() {
   return {
     theme,
     selectTheme,
+    files: {
+      colors: palette === null ? "default" as const : valid ? draft : null,
+      onImport: theme.editable ? importColors : undefined,
+    },
     editor: {
       draft,
       preview,
@@ -71,3 +88,4 @@ export function useAppearance() {
 }
 
 export type ThemeEditorProps = ReturnType<typeof useAppearance>["editor"];
+export type ThemeFilesProps = ReturnType<typeof useAppearance>["files"];

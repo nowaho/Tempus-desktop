@@ -7,7 +7,7 @@ export function ThemeEditor({
   theme, draft, preview, changes, valid, canSave, canReset, changeColor, save, reset,
 }: ThemeEditorProps) {
   return (
-    <div className="@container space-y-5">
+    <div className="@container space-y-2">
       {!theme.editable && (
         <p role="status" className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
           <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
