@@ -5,6 +5,9 @@ import type { ThemeDefinition } from "./themes";
 
 type ThemeContextValue = ReturnType<typeof readTheme> & {
   theme: ThemeDefinition;
+  /** Saved selection, which may be temporarily unavailable. */
+  themeId: string;
+  themes: readonly ThemeDefinition[];
   palette: Readonly<Palette> | null;
   /** Save changes to the selected editable theme. Null switches to Tempus dark. */
   setPalette: (palette: Palette | null) => void;

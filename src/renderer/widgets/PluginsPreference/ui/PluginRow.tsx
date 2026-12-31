@@ -149,6 +149,7 @@ export function PluginRow({
         <p className="text-xs text-muted-foreground">
           {plugin.id} · {plugin.manifest.contributes.views.length} views ·{" "}
           {plugin.manifest.contributes.pages.length} pages ·{" "}
+          {plugin.manifest.contributes.themes.length} themes ·{" "}
           {plugin.manifest.contributes.commands.length} commands ·{" "}
           {plugin.manifest.contributes.mcpTools.length} MCP tools ·{" "}
           {plugin.manifest.contributes.settings.length} settings

@@ -1,4 +1,4 @@
-import { themes } from "@/shared/model/theme";
+import type { ThemeDefinition } from "@/shared/model/theme";
 import {
   PreferenceRow,
   Select,
@@ -9,11 +9,12 @@ import {
 } from "@/shared/ui";
 
 interface ThemeSelectorProps {
+  themes: readonly ThemeDefinition[];
   themeId: string;
   onSelect: (id: string) => void;
 }
 
-export function ThemeSelector({ themeId, onSelect }: ThemeSelectorProps) {
+export function ThemeSelector({ themes, themeId, onSelect }: ThemeSelectorProps) {
   return (
     <PreferenceRow
       title="Theme"
@@ -23,7 +24,7 @@ export function ThemeSelector({ themeId, onSelect }: ThemeSelectorProps) {
       {(controlProps) => (
         <Select value={themeId} onValueChange={onSelect}>
           <SelectTrigger {...controlProps} className="w-48">
-            <SelectValue />
+            <SelectValue placeholder="Tempus dark" />
           </SelectTrigger>
           <SelectContent>
             {themes.map(({ id, title }) => (

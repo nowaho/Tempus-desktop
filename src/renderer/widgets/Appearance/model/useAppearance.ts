@@ -7,7 +7,7 @@ import type { ThemeColors } from "./themeFile";
 type Draft = { draft: Palette; preview: Palette };
 
 export function useAppearance() {
-  const { theme, palette, resolvedPalette, setPalette } = useTheme();
+  const { theme, themeId, themes, palette, resolvedPalette, setPalette } = useTheme();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const saved = palette ?? resolvedPalette;
   const edits = theme.editable ? drafts[theme.id] : undefined;
@@ -63,7 +63,11 @@ export function useAppearance() {
 
   return {
     theme,
-    selectTheme,
+    selector: {
+      themes,
+      themeId: themeId === theme.id ? themeId : "",
+      onSelect: selectTheme,
+    },
     files: {
       colors: palette === null ? "default" as const : valid ? draft : null,
       onImport: theme.editable ? importColors : undefined,

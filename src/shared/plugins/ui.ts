@@ -1,3 +1,5 @@
+import type { PluginThemeContribution } from "./types";
+
 export type PluginUiTextVariant = "body" | "muted" | "heading";
 
 export interface PluginUiStatBlock {
@@ -133,9 +135,14 @@ export interface PluginCommandSnapshot {
   title: string;
 }
 
-/** Widgets, pages, and commands currently registered in main. */
+export interface PluginThemeSnapshot extends PluginThemeContribution {
+  pluginId: string;
+}
+
+/** Contributions currently registered in main. */
 export interface PluginContributions {
   revision: number;
+  themes: PluginThemeSnapshot[];
   views: PluginViewSnapshot[];
   pages: PluginPageSnapshot[];
   commands: PluginCommandSnapshot[];

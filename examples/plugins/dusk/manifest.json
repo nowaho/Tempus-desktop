@@ -1,0 +1,31 @@
+{
+  "id": "dusk",
+  "name": "Dusk",
+  "version": "1.0.0",
+  "description": "Adds the Plum color theme to Appearance.",
+  "apiVersion": 1,
+  "main": "index.js",
+  "contributes": {
+    "themes": [
+      {
+        "id": "plum",
+        "title": "Plum",
+        "editable": true,
+        "colors": {
+          "page": "#19151F",
+          "surface": "#241E2E",
+          "raised": "#392D46",
+          "text": "#F1E8FA",
+          "muted": "#BBAACB",
+          "border": "#594967",
+          "accent": "#D6A4FF",
+          "noActivity": "#94869F",
+          "warning": "#FFD480",
+          "success": "#80DBB2",
+          "error": "#FF859A",
+          "info": "#95BDFF"
+        }
+      }
+    ]
+  }
+}

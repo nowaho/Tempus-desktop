@@ -1,73 +1,71 @@
-import { useEffect, useState } from "react";
-import type {
-  PluginCommandSnapshot,
-  PluginContributions,
-  PluginPageSnapshot,
-  PluginViewSnapshot,
-} from "shared/plugins/ui";
+import { useSyncExternalStore } from "react";
+import { replaceEqualDeep } from "@tanstack/react-query";
+import type { PluginContributions } from "shared/plugins/ui";
 import { pluginsApi } from "@/shared/ipc/plugins";
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+type Snapshot = PluginContributions & { error: string | null };
 
-const emptyContributions: PluginContributions = {
+const empty: Snapshot = {
   revision: 0,
   views: [],
   pages: [],
   commands: [],
+  themes: [],
+  error: null,
 };
 
-/**
- * Load the current contributions once and follow every later registry
- * broadcast. Revision numbers keep an in-flight initial fetch from
- * overwriting a newer update.
- */
-export function usePluginContributions(): {
-  views: PluginViewSnapshot[];
-  pages: PluginPageSnapshot[];
-  commands: PluginCommandSnapshot[];
-  error: string | null;
-} {
-  const [contributions, setContributions] =
-    useState<PluginContributions>(emptyContributions);
-  const [error, setError] = useState<string | null>(null);
+let snapshot = empty;
+const listeners = new Set<() => void>();
+let disconnect: (() => void) | undefined;
 
-  useEffect(() => {
-    let active = true;
-    const apply = (next: PluginContributions) => {
-      setContributions((current) =>
-        next.revision >= current.revision ? next : current,
-      );
-    };
+function publish(next: Snapshot) {
+  snapshot = next;
+  for (const listener of listeners) listener();
+}
 
-    const unsubscribe = pluginsApi.onViewChanged((next) => {
-      if (!active) return;
-      setError(null);
-      apply(next);
+// One IPC subscription per window, shared by the theme provider and plugin UI.
+function connect() {
+  let active = true;
+  function apply(next: PluginContributions) {
+    if (!active || next.revision < snapshot.revision) return;
+    publish({
+      ...next,
+      // Widget updates must not reapply the palette or redraw charts.
+      themes: replaceEqualDeep(snapshot.themes, next.themes),
+      error: null,
     });
+  }
 
-    void pluginsApi
-      .getContributions()
-      .then((next) => {
-        if (!active) return;
-        setError(null);
-        apply(next);
-      })
-      .catch((loadError: unknown) => {
-        if (active) setError(errorMessage(loadError));
-      });
+  const unsubscribe = pluginsApi.onViewChanged(apply);
+  void pluginsApi.getContributions().then(apply, (error: unknown) => {
+    if (active && snapshot === empty) {
+      publish({ ...empty, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
 
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-
-  return {
-    views: contributions.views,
-    pages: contributions.pages,
-    commands: contributions.commands,
-    error,
+  return () => {
+    active = false;
+    unsubscribe();
+    snapshot = empty;
   };
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  disconnect ??= connect();
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) {
+      disconnect?.();
+      disconnect = undefined;
+    }
+  };
+}
+
+export function usePluginContributions() {
+  return useSyncExternalStore(subscribe, () => snapshot);
+}
+
+export function usePluginThemes() {
+  return useSyncExternalStore(subscribe, () => snapshot.themes);
 }

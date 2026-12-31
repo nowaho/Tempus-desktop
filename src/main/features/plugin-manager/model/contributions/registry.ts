@@ -84,6 +84,9 @@ function listActiveCommands(): PluginCommandSnapshot[] {
 export function getPluginContributions(): PluginContributions {
   return {
     revision,
+    themes: listActivePluginManifests().flatMap(({ id, contributes }) =>
+      contributes.themes.map((theme) => ({ ...theme, pluginId: id })),
+    ),
     views: listPluginViews(),
     pages: listActivePages(),
     commands: listActiveCommands(),
@@ -95,7 +98,7 @@ function publishPluginContributions(): void {
   publish(PLUGIN_CHANNELS.viewChanged, getPluginContributions());
 }
 
-/** Mark a plugin's declared pages as available in windows. */
+/** Make the plugin's pages and themes available in windows. */
 export function activatePluginUi(manifest: PluginManifest): void {
   activePlugins.set(manifest.id, manifest);
   publishPluginContributions();
@@ -190,7 +193,7 @@ export function updatePluginView(
 }
 
 /**
- * Remove every contribution produced by a plugin (views, pages, commands) and
+ * Remove every contribution produced by a plugin and
  * notify windows when something was actually registered.
  */
 export function clearPluginUi(pluginId: string): void {

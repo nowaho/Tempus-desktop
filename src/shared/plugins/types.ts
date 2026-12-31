@@ -1,3 +1,5 @@
+import type { Palette } from "../theme/palette";
+
 export const PLUGIN_API_VERSION = 1 as const;
 
 export const PLUGIN_CAPABILITIES = [
@@ -78,7 +80,15 @@ export interface PluginMcpToolContribution {
   inputSchema?: Record<string, unknown>;
 }
 
+export interface PluginThemeContribution {
+  id: string;
+  title: string;
+  colors: Palette;
+  editable: boolean;
+}
+
 export interface PluginContributes {
+  themes: PluginThemeContribution[];
   views: PluginViewContribution[];
   pages: PluginPageContribution[];
   commands: PluginCommandContribution[];

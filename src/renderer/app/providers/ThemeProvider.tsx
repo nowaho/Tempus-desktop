@@ -7,11 +7,24 @@ import {
   paletteStyles,
   readTheme,
   ThemeContext,
-  themes,
+  themes as builtInThemes,
+  type ThemeDefinition,
 } from "@/shared/model/theme";
+import { usePluginThemes } from "@/widgets/PluginViews/model/usePluginContributions";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { themeId, overrides } = usePreferences("appearance");
+  const pluginThemes = usePluginThemes();
+  const themes = useMemo<readonly ThemeDefinition[]>(() => [
+    ...builtInThemes,
+    ...pluginThemes.map(({ pluginId, id, title, colors, editable }) => ({
+      id: `${pluginId}:${id}`,
+      title: `${title} · ${pluginId}`,
+      defaults: colors,
+      editable,
+    })),
+  ], [pluginThemes]);
+  // Keep the saved ID while its plugin is disabled or restarting.
   const theme = themes.find((item) => item.id === themeId) ?? defaultTheme;
   const changes = overrides[theme.id];
   const palette = useMemo(
@@ -41,7 +54,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [palette]);
 
   return (
-    <ThemeContext.Provider value={{ ...colors, theme, palette, setPalette }}>
+    <ThemeContext.Provider value={{ ...colors, themes, theme, themeId, palette, setPalette }}>
       {palette && <style>{paletteStyles(palette)}</style>}
       {children}
     </ThemeContext.Provider>

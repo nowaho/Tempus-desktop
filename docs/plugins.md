@@ -230,7 +230,7 @@ stripped; invalid field values or duplicates make the plugin invalid.
 | `apiVersion` | yes | Must be `1`. |
 | `main` | no | Entry `.js` filename in the plugin folder; defaults to `"index.js"`. Pattern `/^[A-Za-z0-9._-]+\.js$/`. |
 | `capabilities` | no | Array of capability names; defaults to `[]`. |
-| `contributes` | no | Object with `views`, `pages`, `commands`, `settings`, `mcpTools`; each defaults to `[]`. |
+| `contributes` | no | Object with `views`, `pages`, `commands`, `settings`, `mcpTools` and `themes`. Each defaults to `[]`. |
 
 ### Capabilities
 
@@ -250,6 +250,25 @@ event without the matching read capability (or handling an undeclared
 command/MCP tool) is rejected asynchronously: the registration call itself
 does not throw, but the error is logged and the handler is not registered, so
 it never receives events, command invocations, or MCP calls.
+
+### `contributes.themes`
+
+Declare up to 16 themes in the manifest. Each theme needs a unique `id`
+following the plugin ID rules, a `title` of 1–100 characters and a `colors`
+object with all 12 opaque `#RRGGBB` values shown in the
+[Dusk manifest](../examples/plugins/dusk/manifest.json). Set `editable` to
+`false` to lock a theme. It defaults to `true`.
+
+Copy the entire `examples/plugins/dusk` folder into the Plugins folder,
+reload and enable Dusk, then select **Plum · dusk** in **Settings → Appearance**.
+The example needs no build. The host still requires an entry file with
+an `activate` function, even when the plugin only declares colors.
+
+Tempus saves edits under `pluginId:themeId`. Keep both IDs stable across
+releases. Reset restores the current manifest colors. Disabling the plugin
+temporarily selects Tempus dark and preserves the user's overrides.
+Export JSON includes the colors so users can import them into My theme
+without installing the plugin.
 
 ### `contributes.views`
 

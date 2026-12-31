@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paletteSchema } from "shared/theme/palette";
 import {
   PLUGIN_API_VERSION,
   PLUGIN_CAPABILITIES,
@@ -109,8 +110,16 @@ const settingSchema = z
     }
   });
 
+const themeSchema = z.strictObject({
+  id: pluginIdSchema,
+  title: z.string().trim().min(1).max(100),
+  colors: paletteSchema,
+  editable: z.boolean().default(true),
+});
+
 const contributesSchema = z
   .object({
+    themes: z.array(themeSchema).max(16).default([]),
     views: z.array(viewSchema).default([]),
     pages: z.array(pageSchema).default([]),
     commands: z.array(commandSchema).default([]),
@@ -118,6 +127,7 @@ const contributesSchema = z
     mcpTools: z.array(mcpToolSchema).default([]),
   })
   .default({
+    themes: [],
     views: [],
     pages: [],
     commands: [],
@@ -155,6 +165,11 @@ export const pluginManifestSchema = z
       }
     };
 
+    checkUnique(
+      manifest.contributes.themes.map((theme) => theme.id),
+      ["contributes", "themes"],
+      "theme",
+    );
     checkUnique(
       manifest.contributes.views.map((view) => view.id),
       ["contributes", "views"],
