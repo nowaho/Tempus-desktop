@@ -1,36 +1,25 @@
-import {
-  mcpPreferenceText,
-  sessionPreferenceText,
-  type UiPreferences,
-  usePreference,
-} from "@/shared/model/preferences";
 import { PreferenceRow, Switch } from "@/shared/ui";
 
-type SwitchProps<K extends keyof UiPreferences = "sessions"> = {
-  group?: K;
-  option: keyof UiPreferences[K];
-};
+interface SettingsSwitchProps {
+  title: string;
+  description: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
 
-export function SettingsSwitch<K extends keyof UiPreferences = "sessions">({
-  group = "sessions" as K,
-  option,
-}: SwitchProps<K>) {
-  const [value, setValue] = usePreference(group, option);
-  const textMap = group === "mcp" ? mcpPreferenceText : sessionPreferenceText;
-  const text =
-    (textMap as Record<string, { title: string; description: string }>)[
-      option as string
-    ] ?? { title: String(option), description: "" };
-
-  if (typeof value !== "boolean") return null;
-
+export function SettingsSwitch({
+  title,
+  description,
+  checked,
+  onCheckedChange,
+}: SettingsSwitchProps) {
   return (
-    <PreferenceRow title={text.title} description={text.description}>
+    <PreferenceRow title={title} description={description}>
       {(controlProps) => (
         <Switch
           {...controlProps}
-          checked={Boolean(value)}
-          onCheckedChange={(checked) => setValue(checked as any)}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
         />
       )}
     </PreferenceRow>

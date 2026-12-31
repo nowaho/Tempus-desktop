@@ -1,11 +1,14 @@
 import type { ComponentType } from "react";
-import { DataPreference } from "@/widgets/DataPreference";
-import { Appearance } from "@/widgets/Appearance";
-import { FastStartPreference } from "@/widgets/FastStartPreference";
-import { SessionsPreference } from "@/widgets/SessionsPreference";
-import { McpPreference } from "@/widgets/McpPreference";
-import { PluginsPreference } from "@/widgets/PluginsPreference";
-import { ShortcutSettings, TimerWindowSettings } from "@/features/settings";
+import {
+  Appearance,
+  FastStartPreference,
+  SessionsPreference,
+  McpPreference,
+  DataPreference,
+  PluginsPreference,
+  ShortcutSettings,
+  TimerWindowSettings,
+} from "@/widgets/settings";
 
 export interface SettingsChapterConfig {
   id: string;

@@ -1,6 +1,6 @@
 import { Settings } from "lucide-react";
-import { TimerWindowSettings } from "@/features/settings";
-import { SessionsPreference } from "@/widgets/SessionsPreference";
+import { TimerWindowSettings } from "@/widgets/settings/TimerWindowSettings";
+import { SessionsPreference } from "@/widgets/settings/SessionsPreference";
 import {
   Button,
   Dialog,

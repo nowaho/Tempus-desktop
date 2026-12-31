@@ -7,7 +7,8 @@ import {
   usePreference,
 } from "@/shared/model/preferences";
 import { showNotification } from "@/shared/model/notification";
-import { Button, Input, PreferenceRow } from "@/shared/ui";
+import { SettingsNumber } from "../SettingsNumber";
+import { Button } from "@/shared/ui";
 
 const { min, max } = SESSION_TIMER_TEXT_SIZE_LIMITS;
 
@@ -36,25 +37,20 @@ export function TimerTextSize() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <PreferenceRow {...sessionPreferenceText.timerTextSize} className="max-sm:grid-cols-1">
-        {(controlProps) => (
-          <div className="flex items-center gap-2">
-            <Input
-              {...controlProps}
-              {...form.register("textSize", { valueAsNumber: true })}
-              type="number"
-              min={min}
-              max={max}
-              step={1}
-              required
-              className="w-28"
-            />
-            <Button type="submit" variant="outline" className="h-9 rounded-md px-3 py-0 text-sm">
-              Apply
-            </Button>
-          </div>
-        )}
-      </PreferenceRow>
+      <SettingsNumber
+        label={sessionPreferenceText.timerTextSize}
+        {...form.register("textSize", { valueAsNumber: true })}
+        min={min}
+        max={max}
+      >
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-9 rounded-md px-3 py-0 text-sm"
+        >
+          Apply
+        </Button>
+      </SettingsNumber>
     </form>
   );
 }

@@ -5,7 +5,8 @@ import {
   setPreference,
   usePreferences,
 } from "@/shared/model/preferences";
-import { Input, PreferenceRow, Switch, ColorPicker } from "@/shared/ui";
+import { SettingsNumber, SettingsSwitch } from "@/features/settings";
+import { PreferenceRow, ColorPicker } from "@/shared/ui";
 
 const { min, max } = TIMER_WINDOW_TEXT_SIZE_LIMITS;
 
@@ -23,17 +24,13 @@ export function TimerWindowSettings() {
 
   return (
     <>
-      <PreferenceRow {...timerWindowPreferenceText.resizeToText}>
-        {(controlProps) => (
-          <Switch
-            {...controlProps}
-            checked={timer.resizeToText}
-            onCheckedChange={(checked) =>
-              setPreference("timerWindow", "resizeToText", checked)
-            }
-          />
-        )}
-      </PreferenceRow>
+      <SettingsSwitch
+        {...timerWindowPreferenceText.resizeToText}
+        checked={timer.resizeToText}
+        onCheckedChange={(checked) =>
+          setPreference("timerWindow", "resizeToText", checked)
+        }
+      />
       {(["backgroundColor", "fontColor"] as const).map((name) => (
         <PreferenceRow key={name} {...timerWindowPreferenceText[name]}>
           {(controlProps) => (
@@ -47,27 +44,16 @@ export function TimerWindowSettings() {
           )}
         </PreferenceRow>
       ))}
-      <PreferenceRow
-        {...timerWindowPreferenceText.textSize}
-        className="max-sm:grid-cols-1"
-      >
-        {(controlProps) => (
-          <Input
-            {...controlProps}
-            type="number"
-            defaultValue={timer.textSize}
-            min={min}
-            max={max}
-            step={1}
-            required
-            className="w-28"
-            onBlur={(event) => applyTextSize(event.currentTarget)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") applyTextSize(event.currentTarget);
-            }}
-          />
-        )}
-      </PreferenceRow>
+      <SettingsNumber
+        label={timerWindowPreferenceText.textSize}
+        defaultValue={timer.textSize}
+        min={min}
+        max={max}
+        onBlur={(event) => applyTextSize(event.currentTarget)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") applyTextSize(event.currentTarget);
+        }}
+      />
     </>
   );
 }

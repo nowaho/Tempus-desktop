@@ -9,7 +9,8 @@ export function Appearance() {
       <ThemeSelector {...selector} />
       {!selector.themeId && (
         <ServiceText variant="warning" role="status">
-          The selected theme is unavailable. Tempus dark is active until the theme returns or you choose another.
+          The selected theme is unavailable. Tempus dark is active until the
+          theme returns or you choose another.
         </ServiceText>
       )}
       <ThemeFiles key={`files-${theme.id}`} {...files} />
