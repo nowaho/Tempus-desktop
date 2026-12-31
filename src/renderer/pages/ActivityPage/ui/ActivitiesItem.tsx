@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import type { Activity } from "@/entities/Activity";
 import { ActivityCard, useActivities } from "@/entities/Activity";
 
@@ -23,9 +24,9 @@ export function ActivitiesItems({
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <ServiceText variant="destructive" role="alert">
         {error?.message ?? "Could not load activities."}
-      </p>
+      </ServiceText>
     );
   }
 

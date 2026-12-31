@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  ServiceText,
 } from "@/shared/ui";
 
 interface ActivityDeleteDialogProps {
@@ -58,9 +59,13 @@ export function ActivityDeleteDialog({
               <span className="font-bold text-foreground">
                 {activity?.name ?? "this activity"}
               </span>
-              ? This cannot be undone.
+              ?
             </p>
           </header>
+          <ServiceText variant="warning">
+            Deleting this activity cannot be undone. Its sessions will remain in
+            your history without an assigned activity.
+          </ServiceText>
           <footer className="flex items-center justify-end gap-3">
             <Button
               type="button"
