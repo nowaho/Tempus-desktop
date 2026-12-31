@@ -18,11 +18,11 @@ export interface SettingsChapterConfig {
 
 export const settingsChapters: readonly SettingsChapterConfig[] = [
   { id: "fast-start", title: "Fast start", Widget: FastStartPreference },
-  { id: "sessions", title: "Sessions", Widget: SessionsPreference },
-  { id: "data", title: "Import & export", Widget: DataPreference },
   { id: "mini-timer", title: "Mini timer", Widget: TimerWindowSettings },
+  { id: "sessions", title: "Sessions", Widget: SessionsPreference },
   { id: "appearance", title: "Appearance", Widget: Appearance },
   { id: "shortcuts", title: "Shortcuts", Widget: ShortcutSettings },
   { id: "mcp", title: "MCP Agent", Widget: McpPreference },
+  { id: "data", title: "Import & export", Widget: DataPreference },
   { id: "plugins", title: "Plugins", Widget: PluginsPreference },
 ];
