@@ -1,5 +1,5 @@
 import path from "node:path";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, screen } from "electron";
 
 import { WINDOW_CHANNELS, type WindowState } from "shared/ipc/window";
 
@@ -10,6 +10,7 @@ export function getWindowState(win: BrowserWindow): WindowState {
     isMaximized: win.isMaximized(),
     isFullScreen: win.isFullScreen(),
     isPinned: win.isAlwaysOnTop(),
+    isTimerHovered: win === timerWindow && isCursorInside(win),
   };
 }
 
@@ -34,6 +35,15 @@ export function watchWindowState(win: BrowserWindow) {
 
 let timerWindow: BrowserWindow | null = null;
 
+function isCursorInside(win: BrowserWindow) {
+  const { x, y } = screen.getCursorScreenPoint();
+  const bounds = win.getBounds();
+  return (
+    x >= bounds.x && x < bounds.x + bounds.width &&
+    y >= bounds.y && y < bounds.y + bounds.height
+  );
+}
+
 function toggleTimerWindow() {
   if (timerWindow && !timerWindow.isDestroyed()) {
     timerWindow.close();
@@ -56,7 +66,17 @@ function toggleTimerWindow() {
   });
 
   timerWindow = win;
+  // Native drag regions swallow DOM hover events. Only notify on entry/exit.
+  let hovered = false;
+  const hoverCheck = setInterval(() => {
+    if (win.isDestroyed() || !win.isVisible()) return;
+    const inside = isCursorInside(win);
+    if (inside === hovered) return;
+    hovered = inside;
+    win.webContents.send(WINDOW_CHANNELS.state, getWindowState(win));
+  }, 80);
   win.on("closed", () => {
+    clearInterval(hoverCheck);
     if (timerWindow === win) timerWindow = null;
   });
   watchWindowState(win);

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
-import { Pin, PinOff, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Check, Copy, Pin, PinOff, X } from "lucide-react";
 import { windowMenu } from "@/shared/ipc/window";
 import { useWindowState } from "@/shared/ipc/useWindowState";
 import { formatTime } from "@/shared/lib/utils/formatTime";
@@ -7,12 +7,25 @@ import { usePreference } from "@/shared/model/preferences";
 import { Button } from "@/shared/ui";
 import { useMiniTimer } from "./model/useMiniTimer";
 
-const MIN_WINDOW_WIDTH = 88;
+const MIN_WINDOW_WIDTH = 104;
 const MIN_WINDOW_HEIGHT = 56;
 
 export function TimerWindow() {
   const seconds = useMiniTimer();
-  const { isPinned } = useWindowState();
+  const time = formatTime(seconds);
+  const { isPinned, isTimerHovered } = useWindowState();
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const CopyIcon = copyStatus === "copied" ? Check : Copy;
+  const copyLabel = copyStatus === "failed" ? "Copy failed. Try again" : "Copy time";
+
+  async function copyTime() {
+    try {
+      await navigator.clipboard.writeText(time);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  }
   const [textSize] = usePreference("timerWindow", "textSize");
   const [resizeToText] = usePreference("timerWindow", "resizeToText");
   const [backgroundColor] = usePreference("timerWindow", "backgroundColor");
@@ -29,7 +42,7 @@ export function TimerWindow() {
       const rect = el.getBoundingClientRect();
       windowMenu.setSize(
         Math.max(MIN_WINDOW_WIDTH, Math.ceil(rect.width) + 40),
-        Math.max(MIN_WINDOW_HEIGHT, Math.ceil(rect.height) + 28),
+        Math.max(MIN_WINDOW_HEIGHT, Math.ceil(rect.height) + 44),
       );
     };
 
@@ -44,7 +57,8 @@ export function TimerWindow() {
   return (
     <div
       style={{ backgroundColor: backgroundColor || undefined }}
-      className="app-drag group relative flex h-screen w-screen select-none items-center justify-center overflow-hidden bg-surface text-foreground"
+      data-hovered={isTimerHovered}
+      className="app-drag group flex h-screen w-screen flex-col select-none items-center overflow-hidden bg-surface pt-1.5 text-foreground"
     >
       <p
         ref={textRef}
@@ -52,12 +66,24 @@ export function TimerWindow() {
           fontSize: `${textSize}px`,
           color: fontColor || undefined,
         }}
-        className="pointer-events-none w-fit whitespace-nowrap font-bold leading-none tabular-nums"
+        className="pointer-events-none my-auto w-fit shrink-0 whitespace-nowrap font-bold leading-none tabular-nums"
       >
-        {formatTime(seconds)}
+        {time}
       </p>
 
-      <div className="app-nodrag absolute top-1.5 right-1.5 flex gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+      <div className="pointer-events-none order-first mr-1.5 flex shrink-0 gap-1 self-end opacity-0 transition-opacity duration-150 group-data-[hovered=true]:pointer-events-auto group-data-[hovered=true]:opacity-100 group-has-[:focus-visible]:opacity-100 group-data-[hovered=true]:[&>button]:app-nodrag">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={copyLabel}
+          title={copyLabel}
+          onClick={copyTime}
+          onMouseLeave={() => setCopyStatus("idle")}
+          onBlur={() => setCopyStatus("idle")}
+          className={`size-7 rounded-md hover:bg-accent hover:text-foreground ${copyStatus === "failed" ? "text-danger" : "text-foreground-secondary"}`}
+        >
+          <CopyIcon className="size-4" aria-hidden="true" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"

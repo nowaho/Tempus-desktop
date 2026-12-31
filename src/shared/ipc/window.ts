@@ -15,6 +15,7 @@ export interface WindowState {
   isMaximized: boolean;
   isFullScreen: boolean;
   isPinned: boolean;
+  isTimerHovered?: boolean;
 }
 
 export interface WindowMenuApi {
