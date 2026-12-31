@@ -15,3 +15,4 @@ export const ICONS = {
 }
 
 export type IconName = keyof typeof ICONS
+export type ActivityIconName = IconName | `plugin:${string}:${string}`

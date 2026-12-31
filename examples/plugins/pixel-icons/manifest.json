@@ -1,0 +1,21 @@
+{
+  "id": "pixel-icons",
+  "name": "Pixel Icons",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "contributes": {
+    "activityIcons": [
+      {
+        "id": "heart",
+        "title": "Heart",
+        "file": "heart.png"
+      },
+      {
+        "id": "star",
+        "title": "Twinkling Star",
+        "file": "star.gif"
+      }
+    ]
+  }
+}

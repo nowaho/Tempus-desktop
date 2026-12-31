@@ -1,4 +1,4 @@
-import type { PluginThemeContribution } from "./types";
+import type { PluginActivityIcon, PluginThemeContribution } from "./types";
 
 export type PluginUiTextVariant = "body" | "muted" | "heading";
 
@@ -142,6 +142,7 @@ export interface PluginThemeSnapshot extends PluginThemeContribution {
 /** Contributions currently registered in main. */
 export interface PluginContributions {
   revision: number;
+  activityIcons: Array<PluginActivityIcon & { pluginId: string }>;
   themes: PluginThemeSnapshot[];
   views: PluginViewSnapshot[];
   pages: PluginPageSnapshot[];

@@ -7,6 +7,7 @@ import type {
   PluginSettingValue,
   PluginStatus,
 } from "shared/plugins/types";
+import { resolveActivityIcons } from "./activity-icons";
 import { formatManifestError, parsePluginManifest } from "./manifest";
 import {
   logBufferFor,
@@ -79,7 +80,14 @@ function readPluginPackage(dir: string): {
     );
   }
 
-  const manifest = parsePluginManifest(raw);
+  const parsed = parsePluginManifest(raw);
+  const manifest: PluginManifest = {
+    ...parsed,
+    contributes: {
+      ...parsed.contributes,
+      activityIcons: resolveActivityIcons(dir, parsed.contributes.activityIcons),
+    },
+  };
   const entryPath = path.join(dir, manifest.main);
   if (!fs.existsSync(entryPath)) {
     throw new Error(`Entry file "${manifest.main}" not found`);

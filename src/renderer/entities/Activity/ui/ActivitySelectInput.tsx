@@ -1,3 +1,4 @@
+import { ActivityIcon } from "@/entities/Activity/ui/ActivityIcon";
 import { X } from "lucide-react";
 import { useId, useRef, type RefCallback } from "react";
 import { twMerge } from "tailwind-merge";
@@ -10,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui";
-import { Icon } from "@/shared/ui/self";
 
 const NO_ACTIVITY = "__no_activity__";
 
@@ -88,7 +88,7 @@ export function ActivitySelectInput({
           {activities.map((activity) => (
             <SelectItem key={activity.id} value={activity.id}>
               <span className={twMerge("flex items-center", inline ? "gap-3" : "gap-2")}>
-                {activity.icon && <Icon name={activity.icon} />}
+                {activity.icon && <ActivityIcon name={activity.icon} />}
                 {activity.name}
               </span>
             </SelectItem>

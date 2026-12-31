@@ -87,7 +87,13 @@ export interface PluginThemeContribution {
   editable: boolean;
 }
 
+export type PluginActivityIcon = {
+  id: string;
+  title: string;
+} & ({ path: string } | { image: string });
+
 export interface PluginContributes {
+  activityIcons: PluginActivityIcon[];
   themes: PluginThemeContribution[];
   views: PluginViewContribution[];
   pages: PluginPageContribution[];

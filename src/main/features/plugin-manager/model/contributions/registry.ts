@@ -84,6 +84,9 @@ function listActiveCommands(): PluginCommandSnapshot[] {
 export function getPluginContributions(): PluginContributions {
   return {
     revision,
+    activityIcons: listActivePluginManifests().flatMap(({ id, contributes }) =>
+      contributes.activityIcons.map((icon) => ({ ...icon, pluginId: id })),
+    ),
     themes: listActivePluginManifests().flatMap(({ id, contributes }) =>
       contributes.themes.map((theme) => ({ ...theme, pluginId: id })),
     ),

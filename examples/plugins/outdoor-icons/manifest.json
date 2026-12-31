@@ -1,0 +1,21 @@
+{
+  "id": "outdoor-icons",
+  "name": "Outdoor Icons",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "contributes": {
+    "activityIcons": [
+      {
+        "id": "summit",
+        "title": "Summit",
+        "path": "M2 21L12 3L22 21ZM12 8L8 15L11 14L14 16L16 15Z"
+      },
+      {
+        "id": "forest",
+        "title": "Forest",
+        "path": "M12 1L5 10H8L3 16H6L2 20H10V23H14V20H22L18 16H21L16 10H19Z"
+      }
+    ]
+  }
+}

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import { ActivityIcon, iconKey } from "@/entities/Activity/ui/ActivityIcon";
+import { usePluginActivityIcons } from "@/widgets/PluginViews/model/usePluginContributions";
 import { ICONS } from "@/shared/model/icons";
 import {
   Button,
   ColorPicker,
-  Icon,
   Input,
   Label,
   Select,
@@ -112,6 +113,7 @@ export function Name() {
 }
 
 export function IconField() {
+  const icons = usePluginActivityIcons();
   const { id, form, errors, isSubmitting } = useActivityFormContext();
   return (
     <div className="space-y-2">
@@ -140,10 +142,23 @@ export function IconField() {
             <SelectContent position="popper">
               {(Object.keys(ICONS) as (keyof typeof ICONS)[]).map((icon) => (
                 <SelectItem key={icon} value={icon}>
-                  <Icon name={icon} width={18} />
+                  <ActivityIcon name={icon} size={18} />
                   {icon}
                 </SelectItem>
               ))}
+              {icons.map((icon) => (
+                <SelectItem key={iconKey(icon)} value={iconKey(icon)}>
+                  <ActivityIcon name={iconKey(icon)} size={18} />
+                  {icon.title}
+                </SelectItem>
+              ))}
+              {field.value.startsWith("plugin:") &&
+                !icons.some((icon) => iconKey(icon) === field.value) && (
+                  <SelectItem value={field.value} disabled>
+                    <ActivityIcon name={field.value} size={18} />
+                    Plugin unavailable
+                  </SelectItem>
+                )}
             </SelectContent>
           </Select>
         )}

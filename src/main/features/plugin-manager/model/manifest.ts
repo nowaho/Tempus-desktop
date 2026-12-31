@@ -117,8 +117,25 @@ const themeSchema = z.strictObject({
   editable: z.boolean().default(true),
 });
 
+const iconFields = {
+  id: pageIdSchema,
+  title: z.string().trim().min(1).max(80),
+};
+
+const activityIconSchema = z.union([
+  z.strictObject({
+    ...iconFields,
+    path: z.string().max(8192).regex(/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]+$/),
+  }),
+  z.strictObject({
+    ...iconFields,
+    file: z.string().max(128).regex(/^[a-z0-9_-]+\.(png|jpe?g|gif|webp)$/i),
+  }),
+]);
+
 const contributesSchema = z
   .object({
+    activityIcons: z.array(activityIconSchema).max(32).default([]),
     themes: z.array(themeSchema).max(16).default([]),
     views: z.array(viewSchema).default([]),
     pages: z.array(pageSchema).default([]),
@@ -127,6 +144,7 @@ const contributesSchema = z
     mcpTools: z.array(mcpToolSchema).default([]),
   })
   .default({
+    activityIcons: [],
     themes: [],
     views: [],
     pages: [],
@@ -165,6 +183,11 @@ export const pluginManifestSchema = z
       }
     };
 
+    checkUnique(
+      manifest.contributes.activityIcons.map((icon) => icon.id),
+      ["contributes", "activityIcons"],
+      "activity icon",
+    );
     checkUnique(
       manifest.contributes.themes.map((theme) => theme.id),
       ["contributes", "themes"],

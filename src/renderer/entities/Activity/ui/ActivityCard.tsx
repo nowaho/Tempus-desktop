@@ -1,7 +1,8 @@
+import { ActivityIcon } from "@/entities/Activity/ui/ActivityIcon";
 import type { Activity } from "../types";
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
 import { getPercent } from "@/shared/lib/utils/percent";
-import { Button, Icon, ProgressBar } from "@/shared/ui";
+import { Button, ProgressBar } from "@/shared/ui";
 import {
   Card,
   CardContent,
@@ -31,7 +32,7 @@ export function ActivityCard({
   const hasActions = Boolean(onEdit || onDelete);
 
   return (
-    <Card className="group glass-effect relative flex h-[350px] w-full min-w-[300px] max-w-[500px] flex-col items-center justify-center gap-2 bg-[var(--card)]/30 p-10 transition-colors hover:border-[var(--foreground-secondary)]">
+    <Card className="group glass-effect relative flex h-[350px] w-full min-w-[300px] max-w-[500px] flex-col items-center justify-center gap-2 bg-[var(--card)]/30 p-10 text-center transition-colors hover:border-[var(--foreground-secondary)]">
       {hasActions && (
         <div className="absolute right-4 top-4 flex gap-2 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100">
           {onEdit && (
@@ -65,11 +66,11 @@ export function ActivityCard({
 
       <CardContent className="flex flex-col items-center justify-center gap-2 p-0">
         <div className="flex flex-row justify-center p-6 glass-effect rounded-full">
-          <Icon name={icon} aspectRatio={1} height={60} />
+          <ActivityIcon name={icon} size={60} />
         </div>
         <h3 className="text-base font-bold">{name}</h3>
         {description && (
-          <p className="text-[16px] text-center font-normal text-[var(--foreground-secondary)]">
+          <p className="text-[16px] font-normal text-[var(--foreground-secondary)]">
             {description}
           </p>
         )}

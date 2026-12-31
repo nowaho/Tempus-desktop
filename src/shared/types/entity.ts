@@ -1,9 +1,9 @@
-import type {IconName} from "shared/types"
+import type {ActivityIconName} from "shared/types"
 
 export type Activity = {
   id: string
   name: string
-  icon: IconName
+  icon: ActivityIconName
   color?: string;
   description?: string
   plannedMinutes?: number

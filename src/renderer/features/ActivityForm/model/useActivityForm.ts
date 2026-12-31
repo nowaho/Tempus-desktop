@@ -1,3 +1,4 @@
+import { resolveActivityIcon } from "@/entities/Activity/resolveActivityIcon";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +18,7 @@ export function useActivityForm({ onSubmit, activity }: ActivityFormProps) {
     resolver: zodResolver(activityFormSchema),
     defaultValues: {
       name: activity?.name ?? "",
-      icon: activity?.icon ?? "Lightning",
+      icon: activity ? resolveActivityIcon(activity.icon) : "Lightning",
       color: activity?.color ?? DEFAULT_ACTIVITY_COLOR,
       description: activity?.description ?? "",
       plannedMinutes: activity?.plannedMinutes ?? 60,

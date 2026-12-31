@@ -8,6 +8,7 @@ type Snapshot = PluginContributions & { error: string | null };
 const empty: Snapshot = {
   revision: 0,
   views: [],
+  activityIcons: [],
   pages: [],
   commands: [],
   themes: [],
@@ -31,6 +32,7 @@ function connect() {
     publish({
       ...next,
       // Widget updates must not reapply the palette or redraw charts.
+      activityIcons: replaceEqualDeep(snapshot.activityIcons, next.activityIcons),
       themes: replaceEqualDeep(snapshot.themes, next.themes),
       error: null,
     });
@@ -68,4 +70,8 @@ export function usePluginContributions() {
 
 export function usePluginThemes() {
   return useSyncExternalStore(subscribe, () => snapshot.themes);
+}
+
+export function usePluginActivityIcons() {
+  return useSyncExternalStore(subscribe, () => snapshot.activityIcons);
 }

@@ -1,6 +1,7 @@
+import { ActivityIcon } from "@/entities/Activity/ui/ActivityIcon";
 import type { Session } from "../types";
 import { getSessionDisplay } from "../model/getSessionDisplay";
-import { Icon, TableCell } from "@/shared/ui";
+import { TableCell } from "@/shared/ui";
 import { OverflowText } from "./OverflowText";
 import type { SessionTableProps } from "./SessionTable";
 import { motion } from "framer-motion";
@@ -45,7 +46,7 @@ export function SessionRow({
         >
           {activity && (
             <span aria-hidden="true" className="shrink-0">
-              <Icon name={activity.icon} width={16} height={16} />
+              <ActivityIcon name={activity.icon} size={16} />
             </span>
           )}
           <div className="min-w-0 flex-1">
