@@ -1,4 +1,4 @@
-import type { UiPreferences } from "@/shared/model/preferences";
+import { themes } from "@/shared/model/theme";
 import {
   PreferenceRow,
   Select,
@@ -9,7 +9,7 @@ import {
 } from "@/shared/ui";
 
 interface ThemeSelectorProps {
-  themeId: UiPreferences["appearance"]["themeId"];
+  themeId: string;
   onSelect: (id: string) => void;
 }
 
@@ -26,8 +26,9 @@ export function ThemeSelector({ themeId, onSelect }: ThemeSelectorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="default">Tempus dark</SelectItem>
-            <SelectItem value="custom">My theme</SelectItem>
+            {themes.map(({ id, title }) => (
+              <SelectItem key={id} value={id}>{title}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       )}

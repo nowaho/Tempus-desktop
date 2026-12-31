@@ -1,8 +1,8 @@
 import type { Palette, PaletteKey } from "shared/theme/palette";
 import { themeTokens } from "./themeTokens";
 
-// Property names come from the token map. The provider validates every hex value.
-export function paletteStyles(palette: Palette) {
+// Only validated colors enter the stylesheet. Draft styles stay inside the preview.
+export function paletteStyles(palette: Palette, scope: ":root" | ".theme-preview" = ":root") {
   const declarations: string[] = [];
   for (const key of Object.keys(themeTokens) as PaletteKey[]) {
     for (const token of themeTokens[key]) {
@@ -10,7 +10,7 @@ export function paletteStyles(palette: Palette) {
     }
   }
 
-  return `:root {
+  return `${scope} {
     ${declarations.join("\n    ")}
     --primary-foreground: contrast-color(var(--primary));
     --switch-thumb-on: var(--primary-foreground);

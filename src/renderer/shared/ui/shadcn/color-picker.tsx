@@ -12,6 +12,7 @@ export interface ColorPickerProps extends Pick<
   fallback: string;
   onValueChange: (hex: string) => void;
   invalid?: boolean;
+  allowAlpha?: boolean;
 }
 
 export function ColorPicker({
@@ -21,9 +22,12 @@ export function ColorPicker({
   onValueChange,
   disabled,
   invalid,
+  allowAlpha = true,
   ...inputProps
 }: ColorPickerProps) {
-  const hex = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value : fallback;
+  const valid = allowAlpha ? /^#[0-9a-f]{6}([0-9a-f]{2})?$/i : /^#[0-9a-f]{6}$/i;
+  const hex = valid.test(value) ? value : fallback;
+  const channels = allowAlpha ? (["hue", "alpha"] as const) : (["hue"] as const);
   // Retain hue when dragging through gray or black, where hex loses it.
   const [selection, setSelection] = useState(() =>
     parseColor(hex).toFormat("hsba"),
@@ -75,7 +79,7 @@ export function ColorPicker({
                   <Picker.AreaThumb className="size-4 rounded-full border-2 border-picker-thumb shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                 </Picker.Area>
                 <div className="flex flex-col gap-1">
-                  {(["hue", "alpha"] as const).map((channel) => (
+                  {channels.map((channel) => (
                     <Picker.ChannelSlider
                       key={channel}
                       channel={channel}
@@ -95,20 +99,32 @@ export function ColorPicker({
               </PopoverContent>
             </Popover>
           </InputGroupAddon>
-          <Picker.ChannelInput channel="hex" asChild>
+          {allowAlpha ? (
+            <>
+              <Picker.ChannelInput channel="hex" asChild>
+                <InputGroupInput
+                  {...inputProps}
+                  aria-label={label}
+                  aria-invalid={invalid}
+                  className="font-mono uppercase"
+                />
+              </Picker.ChannelInput>
+              <InputGroupAddon align="inline-end" className="cursor-default text-sm tabular-nums">
+                {Math.round(color.getChannelValue("alpha") * 100)}%
+              </InputGroupAddon>
+            </>
+          ) : (
             <InputGroupInput
               {...inputProps}
+              value={value}
+              onChange={(event) => onValueChange(event.target.value)}
+              disabled={disabled}
+              spellCheck={false}
               aria-label={label}
               aria-invalid={invalid}
               className="font-mono uppercase"
             />
-          </Picker.ChannelInput>
-          <InputGroupAddon
-            align="inline-end"
-            className="cursor-default text-sm tabular-nums"
-          >
-            {Math.round(color.getChannelValue("alpha") * 100)}%
-          </InputGroupAddon>
+          )}
         </InputGroup>
       </Picker.Control>
     </Picker.Root>

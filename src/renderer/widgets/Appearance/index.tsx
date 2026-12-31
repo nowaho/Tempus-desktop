@@ -1,7 +1,12 @@
 import { useAppearance } from "./model";
-import { ThemeSelector } from "./ui";
+import { ThemeEditor, ThemeSelector } from "./ui";
 
 export function Appearance() {
-  const { themeId, selectTheme } = useAppearance();
-  return <ThemeSelector themeId={themeId} onSelect={selectTheme} />;
+  const { theme, selectTheme, editor } = useAppearance();
+  return (
+    <>
+      <ThemeSelector themeId={theme.id} onSelect={selectTheme} />
+      <ThemeEditor key={theme.id} {...editor} />
+    </>
+  );
 }

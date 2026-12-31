@@ -1,10 +1,17 @@
-import type { ThemeToken } from "./themeTokens";
+import type { Palette, PaletteKey } from "shared/theme/palette";
+import { themeTokens, type ThemeToken } from "./themeTokens";
 
 // Canvas and color inputs need resolved CSS values from the current window.
 export function readTheme() {
   const styles = getComputedStyle(document.documentElement);
   const css = (name: ThemeToken) => styles.getPropertyValue(name).trim();
+  // The first token represents each color in the built-in stylesheet.
+  const resolvedPalette = {} as Palette;
+  for (const key of Object.keys(themeTokens) as PaletteKey[]) {
+    resolvedPalette[key] = css(themeTokens[key][0]);
+  }
   return {
+    resolvedPalette,
     chart: {
       noActivity: css("--no-activity"),
       bar: css("--chart-bar"),

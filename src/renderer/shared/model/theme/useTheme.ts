@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react";
 import type { Palette } from "shared/theme/palette";
 import type { readTheme } from "./theme";
+import type { ThemeDefinition } from "./themes";
 
 type ThemeContextValue = ReturnType<typeof readTheme> & {
+  theme: ThemeDefinition;
   palette: Readonly<Palette> | null;
-  /** Save and apply in all windows. Null selects the built-in theme and keeps the saved palette. */
+  /** Save changes to the selected editable theme. Null switches to Tempus dark. */
   setPalette: (palette: Palette | null) => void;
 };
 
