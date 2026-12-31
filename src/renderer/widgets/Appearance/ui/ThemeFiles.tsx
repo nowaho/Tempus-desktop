@@ -1,7 +1,7 @@
 import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { showNotification } from "@/shared/model/notification";
-import { Button } from "@/shared/ui";
+import { Button, ServiceText } from "@/shared/ui";
 import { downloadTheme, readThemeFile, type ThemeFilesProps } from "../model";
 
 export function ThemeFiles({ colors, onImport }: ThemeFilesProps) {
@@ -75,10 +75,14 @@ export function ThemeFiles({ colors, onImport }: ThemeFilesProps) {
         </Button>
       </div>
       {onImport && (
-        <p className="text-sm text-muted-foreground mb-2">
-          Import replaces your draft. A Tempus dark file switches themes immediately.
-          Export includes unsaved colors.
-        </p>
+        <div className="flex flex-col gap-2 pb-2">
+          <ServiceText variant="warning">
+            Importing replaces your draft. Importing a Tempus dark file switches themes immediately.
+          </ServiceText>
+          <ServiceText variant="inform">
+            Export includes unsaved colors.
+          </ServiceText>
+        </div>
       )}
     </div>
   );

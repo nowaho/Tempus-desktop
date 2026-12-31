@@ -54,13 +54,13 @@ export function ThemeEditor({
         </ServiceText>
       )}
       {theme.editable ? (
-        <p className="text-sm text-muted-foreground">
+        <ServiceText variant="warning">
           Leaving Settings discards unsaved edits. Reset colors restores {theme.title} defaults immediately in all windows.
-        </p>
+        </ServiceText>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <ServiceText variant="inform">
           Saving and resetting colors are disabled for read-only themes.
-        </p>
+        </ServiceText>
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="white" disabled={!canSave} onClick={save}>
