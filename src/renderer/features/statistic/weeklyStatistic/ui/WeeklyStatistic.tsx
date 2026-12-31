@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
-import { TwoSidePicker } from "@/shared/ui";
+import { ServiceText, TwoSidePicker } from "@/shared/ui";
 import { useWeeklyStatistic } from "../model";
 import { BestActive, WeeklyAverage, WeeklyStatisticTitle } from "./TextComponent";
 import { WeeklyChart } from "./WeeklyChart";
@@ -65,9 +65,11 @@ export function WeeklyStatistic({ className }: { className?: string }) {
         />
       </div>
       {error ? (
-        <p className="flex min-h-[205px] flex-1 items-center justify-center text-sm text-muted-foreground">
-          Could not load weekly statistics.
-        </p>
+        <div className="flex min-h-[205px] flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load weekly statistics.
+          </ServiceText>
+        </div>
       ) : (
         <WeeklyChart labels={labels} hours={hours} />
       )}

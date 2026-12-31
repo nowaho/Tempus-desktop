@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import { useTheme } from "@/shared/model/theme";
 import { useMemo } from "react";
 import { twMerge } from "tailwind-merge";
@@ -136,9 +137,11 @@ export function SessionsActiveChart({
       aria-label="Session activity"
     >
       {error ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          Could not load session activity.
-        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load session activity.
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           Loading session activity...

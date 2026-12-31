@@ -1,5 +1,5 @@
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
-import { StatisticCard } from "@/shared/ui";
+import { ServiceText, StatisticCard } from "@/shared/ui";
 import { useMostActiveHours } from "../model";
 import type { MostActiveHoursStatisticProps } from "../model";
 
@@ -33,9 +33,11 @@ export function MostActiveHoursStatistic({
       className={className}
     >
       {error ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          Could not load most active hours.
-        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load most active hours.
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           Loading most active hours...

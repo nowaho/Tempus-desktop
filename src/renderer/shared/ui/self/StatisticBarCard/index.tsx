@@ -1,3 +1,4 @@
+import { ServiceText } from "../ServiceText";
 import { twMerge } from "tailwind-merge";
 
 const totalFormatter = new Intl.NumberFormat("en-US");
@@ -104,9 +105,11 @@ export function  StatisticBarCard({
       <p className="text-sm text-[var(--foreground-secondary)]">{title}</p>
 
       {error ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          {errorText}
-        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            {errorText}
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           {loadingText}

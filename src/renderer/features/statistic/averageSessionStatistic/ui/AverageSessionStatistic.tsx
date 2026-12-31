@@ -1,5 +1,5 @@
 import { formatMinutes } from "@/shared/lib/utils/formatMinutes";
-import { StatisticCard } from "@/shared/ui";
+import { ServiceText, StatisticCard } from "@/shared/ui";
 import { useAverageSession } from "../model";
 import type { AverageSessionStatisticProps } from "../model";
 
@@ -23,9 +23,11 @@ export function AverageSessionStatistic({
       className={className}
     >
       {error ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          Could not load average session.
-        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load average session.
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           Loading average session...

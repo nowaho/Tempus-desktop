@@ -1,4 +1,4 @@
-import { ProgressBar, StatisticCard } from "@/shared/ui";
+import { ServiceText, ProgressBar, StatisticCard } from "@/shared/ui";
 import { useFocusIndex } from "../model";
 import type { FocusIndexStatisticProps } from "../model";
 
@@ -70,9 +70,11 @@ export function FocusIndexStatistic({
       className={className}
     >
       {error ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          Could not load focus index.
-        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load focus index.
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-0 flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           Loading focus index...

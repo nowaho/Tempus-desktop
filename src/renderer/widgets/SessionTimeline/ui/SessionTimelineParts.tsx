@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { formatClockTime } from "@/shared/lib/utils/formatDate";
-import { Button } from "@/shared/ui";
+import { Button, ServiceText } from "@/shared/ui";
 import { ROW_HEIGHT, timelineRanges, toPercent, type TimelineRange } from "../model/timeline";
 
 interface RootProps {
@@ -181,16 +181,18 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ isLoading, error }: EmptyStateProps) {
-  const message = error
-    ? `Could not load sessions. ${error.message}`
-    : isLoading
-      ? "Loading sessions…"
-      : "No sessions in this period";
-
   return (
-    <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-      {message}
-    </p>
+    <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+      {error ? (
+        <ServiceText variant="destructive" size="compact" role="alert">
+          Could not load sessions. {error.message}
+        </ServiceText>
+      ) : isLoading ? (
+        "Loading sessions…"
+      ) : (
+        "No sessions in this period"
+      )}
+    </div>
   );
 }
 

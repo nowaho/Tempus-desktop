@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import { ActivityDistribution } from "@/features/statistic/activityDistribution";
 import { ActivityStatistic } from "@/features/statistic/activityStatistic";
 import {
@@ -26,9 +27,11 @@ export function ActivityPeriodStatistic({
       aria-label="Activity statistics for the selected period"
     >
       {error ? (
-        <p className="flex min-h-[370px] flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
-          Could not load activity statistics.
-        </p>
+        <div className="flex min-h-[370px] flex-1 items-center justify-center">
+          <ServiceText variant="destructive" size="compact" role="alert">
+            Could not load activity statistics.
+          </ServiceText>
+        </div>
       ) : isLoading ? (
         <p className="flex min-h-[370px] flex-1 items-center justify-center text-sm text-[var(--foreground-secondary)]">
           Loading activity statistics...
