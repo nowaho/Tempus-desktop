@@ -20,7 +20,7 @@ export interface StatisticBarCardProps {
   title: string;
   items: readonly StatisticBarCardItem[];
   total: number;
-  previousTotal: number;
+  previousTotal: number | null;
   deltaPercent: number | null;
   isLoading: boolean;
   error: Error | null;
@@ -76,7 +76,7 @@ function getTrend(
   };
 }
 
-export function  StatisticBarCard({
+export function StatisticBarCard({
   title,
   items,
   total,
@@ -92,7 +92,10 @@ export function  StatisticBarCard({
 }: StatisticBarCardProps) {
   const maxCount = items.reduce((max, item) => Math.max(max, item.count), 0);
   const hasData = maxCount > 0;
-  const trend = getTrend(deltaPercent, total, previousTotal);
+  const trend =
+    previousTotal === null
+      ? null
+      : getTrend(deltaPercent, total, previousTotal);
 
   return (
     <section
@@ -127,7 +130,9 @@ export function  StatisticBarCard({
                   trend.className,
                 )}
               >
-                {trend.symbol && <span aria-hidden="true">{trend.symbol} </span>}
+                {trend.symbol && (
+                  <span aria-hidden="true">{trend.symbol} </span>
+                )}
                 {trend.text}
               </span>
             )}

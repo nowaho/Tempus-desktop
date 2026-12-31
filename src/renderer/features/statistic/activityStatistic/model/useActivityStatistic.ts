@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useActivities } from "@/entities/Activity";
-import { useSessions } from "@/entities/Session";
+import { useStatisticsContext } from "@/entities/Statistic";
 import type { PeriodRange } from "@/entities/Statistic";
 import { parseActivityStatistic } from "./parseActivityStatistic";
 import type { ActivityStatisticItem } from "./types";
@@ -11,10 +11,6 @@ export interface UseActivityStatisticResult {
   error: Error | null;
 }
 
-/**
- * Loads activities and completed sessions overlapping `range`, then exposes
- * per-activity focus time for the period.
- */
 export function useActivityStatistic(
   range: PeriodRange,
 ): UseActivityStatisticResult {
@@ -24,21 +20,14 @@ export function useActivityStatistic(
     error: activitiesError,
   } = useActivities();
   const {
-    data: sessionsData,
+    sessions,
     isLoading: isSessionsLoading,
     error: sessionsError,
-  } = useSessions({
-    meta: { range: { from: range.from, to: range.to } },
-  });
+  } = useStatisticsContext();
 
   const items = useMemo(
-    () =>
-      parseActivityStatistic(
-        sessionsData?.items ?? [],
-        activitiesData?.items ?? [],
-        range,
-      ),
-    [activitiesData, sessionsData, range],
+    () => parseActivityStatistic(sessions, activitiesData?.items ?? [], range),
+    [activitiesData, sessions, range],
   );
 
   return {

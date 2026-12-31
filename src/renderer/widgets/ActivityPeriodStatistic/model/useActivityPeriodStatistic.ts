@@ -19,8 +19,7 @@ export interface UseActivityPeriodStatisticResult {
 }
 
 /**
- * Composes both activity statistics features for one period. Each feature
- * loads and parses its own data; React Query deduplicates identical queries.
+ * Composes both activity statistics features for one period.
  */
 export function useActivityPeriodStatistic(
   range: ActivityPeriodRange,

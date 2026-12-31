@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useActivities } from "@/entities/Activity";
-import { useSessions } from "@/entities/Session";
+import { useStatisticsContext } from "@/entities/Statistic";
 import type { PeriodRange } from "@/entities/Statistic";
 import { parseActivityDistribution } from "./parseActivityDistribution";
 import type { ActivityAndTime } from "./types";
@@ -13,10 +13,6 @@ export interface UseActivityDistributionResult {
   error: Error | null;
 }
 
-/**
- * Loads activities and completed sessions overlapping `range`, then exposes
- * focus time per activity as chart slices.
- */
 export function useActivityDistribution(
   range: PeriodRange,
 ): UseActivityDistributionResult {
@@ -26,21 +22,15 @@ export function useActivityDistribution(
     error: activitiesError,
   } = useActivities();
   const {
-    data: sessionsData,
+    sessions,
     isLoading: isSessionsLoading,
     error: sessionsError,
-  } = useSessions({
-    meta: { range: { from: range.from, to: range.to } },
-  });
+  } = useStatisticsContext();
 
   const items = useMemo(
     () =>
-      parseActivityDistribution(
-        sessionsData?.items ?? [],
-        activitiesData?.items ?? [],
-        range,
-      ),
-    [activitiesData, sessionsData, range],
+      parseActivityDistribution(sessions, activitiesData?.items ?? [], range),
+    [activitiesData, sessions, range],
   );
 
   const totalTimeActivity = useMemo(

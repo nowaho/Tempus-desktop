@@ -5,10 +5,7 @@ export {
   getSessionFocusIntervals,
   getSessionPausedMsInRange,
 } from "./model/focusIntervals";
-export type {
-  FocusInterval,
-  PeriodRange,
-} from "./model/focusIntervals";
+export type { FocusInterval, PeriodRange } from "./model/focusIntervals";
 export {
   buildPeriodBucketPlan,
   getPeriodDayCount,
@@ -26,3 +23,6 @@ export type {
 } from "./model/useStatistic";
 export { useTodayStatistic } from "./model/useTodayStatistic";
 export type { UseTodayStatisticResult } from "./model/useTodayStatistic";
+
+export * from "./model/filterSessions";
+export * from "./model/statisticsContext";

@@ -6,8 +6,15 @@ export function SessionsCreatedStatistic({
   range,
   className = "",
 }: SessionsCreatedStatisticProps) {
-  const { items, total, previousTotal, deltaPercent, isLoading, error } =
-    useSessionsCreated(range);
+  const {
+    compare,
+    items,
+    total,
+    previousTotal,
+    deltaPercent,
+    isLoading,
+    error,
+  } = useSessionsCreated(range);
 
   return (
     <StatisticBarCard
@@ -15,7 +22,7 @@ export function SessionsCreatedStatistic({
       ariaLabel="Sessions created statistic"
       items={items}
       total={total}
-      previousTotal={previousTotal}
+      previousTotal={compare ? previousTotal : null}
       deltaPercent={deltaPercent}
       isLoading={isLoading}
       error={error}
