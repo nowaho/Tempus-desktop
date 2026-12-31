@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import { useCallback } from "react";
 import type { PluginViewSnapshot } from "shared/plugins/ui";
 import { pluginsApi } from "@/shared/ipc/plugins";
@@ -53,9 +54,9 @@ export function PluginViewSlot({
 
   if (error) {
     return (
-      <p role="alert" className="break-words text-sm text-destructive">
+      <ServiceText variant="destructive" role="alert">
         Could not load plugin widgets: {error}
-      </p>
+      </ServiceText>
     );
   }
 

@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -46,9 +47,9 @@ export function PluginPage() {
       </header>
 
       {error && (
-        <p role="alert" className="break-words text-sm text-destructive">
+        <ServiceText variant="destructive" role="alert">
           Could not load plugin pages: {error}
-        </p>
+        </ServiceText>
       )}
 
       {!error && !page && (
