@@ -1,7 +1,7 @@
 import type { PluginInfo, PluginsSnapshot } from "shared/plugins/types";
 import { PLUGIN_CAPABILITY_INFO } from "shared/plugins/types";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui";
+import { Button, ServiceText } from "@/shared/ui";
 
 import {
   isEnabledStatus,
@@ -84,7 +84,7 @@ export function PluginRow({
       </div>
 
       {plugin.status === "invalid" && plugin.error && (
-        <p className="break-words text-sm text-destructive">{plugin.error}</p>
+        <ServiceText variant="destructive">{plugin.error}</ServiceText>
       )}
       {plugin.status === "crashed" && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3">
@@ -108,10 +108,10 @@ export function PluginRow({
         </details>
       )}
       {plugin.status === "needs-confirmation" && (
-        <p className="text-sm text-warning">
+        <ServiceText variant="warning">
           The plugin code or its permissions changed. Confirm the new
           permissions to enable it again.
-        </p>
+        </ServiceText>
       )}
 
       {plugin.capabilities.length > 0 && (

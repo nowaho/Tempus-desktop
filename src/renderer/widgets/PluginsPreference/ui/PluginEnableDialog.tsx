@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  ServiceText,
 } from "@/shared/ui";
 
 export function PluginEnableDialog({
@@ -62,10 +63,10 @@ export function PluginEnableDialog({
             </div>
 
             {needsConfirmation && (
-              <p className="mt-4 text-sm text-warning">
+              <ServiceText variant="warning" className="mt-4">
                 The plugin was disabled because its code or permissions changed.
                 Enabling confirms the current version.
-              </p>
+              </ServiceText>
             )}
 
             <div className="mt-5 flex justify-end gap-2">

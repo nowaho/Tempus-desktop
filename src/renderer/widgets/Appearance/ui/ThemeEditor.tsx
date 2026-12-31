@@ -1,5 +1,4 @@
-import { LockKeyhole } from "lucide-react";
-import { Button, ColorPicker } from "@/shared/ui";
+import { Button, ColorPicker, ServiceText } from "@/shared/ui";
 import { colorFields, colorGroups, type ThemeEditorProps } from "../model";
 import { ThemePreview } from "./ThemePreview";
 
@@ -9,12 +8,9 @@ export function ThemeEditor({
   return (
     <div className="@container space-y-2">
       {!theme.editable && (
-        <p role="status" className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
-          <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>
-            <strong>{theme.title} is read-only.</strong> Choose My theme to customize colors.
-          </span>
-        </p>
+        <ServiceText variant="inform" role="status">
+          <strong>{theme.title} is read-only.</strong> Choose My theme to customize colors.
+        </ServiceText>
       )}
       <ThemePreview palette={theme.editable ? preview : null} />
       {colorGroups.map(({ title, keys }) => (
@@ -53,9 +49,9 @@ export function ThemeEditor({
         </fieldset>
       ))}
       {!valid && (
-        <p role="alert" className="text-sm text-danger">
+        <ServiceText variant="destructive" role="alert">
           Enter six hexadecimal digits after # in each highlighted field.
-        </p>
+        </ServiceText>
       )}
       {theme.editable ? (
         <p className="text-sm text-muted-foreground">

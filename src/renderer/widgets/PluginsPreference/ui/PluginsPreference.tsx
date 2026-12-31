@@ -1,3 +1,4 @@
+import { ServiceText } from "@/shared/ui";
 import { usePluginsPreference } from "../model/usePluginsPreference";
 import { PluginEnableDialog } from "./PluginEnableDialog";
 import { PluginRow } from "./PluginRow";
@@ -24,6 +25,12 @@ export function PluginsPreference() {
 
   return (
     <div className="flex flex-col gap-4">
+      <ServiceText variant="warning">
+        <strong>Plugins run with the same access as Tempus.</strong> They can
+        read and change files, run programs, and send data over the internet.
+        Build your own plugins with the Tempus SDK and plugin documentation,
+        or install only open-source plugins from authors you trust.
+      </ServiceText>
       <PluginsFolderHeader
         openingFolder={openingFolder}
         reloading={reloading}
@@ -33,9 +40,9 @@ export function PluginsPreference() {
       />
 
       {error && (
-        <p role="alert" className="break-words text-sm text-destructive">
+        <ServiceText variant="destructive" role="alert">
           {error}
-        </p>
+        </ServiceText>
       )}
 
       {!hasSnapshot ? (
