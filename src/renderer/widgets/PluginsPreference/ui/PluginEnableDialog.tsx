@@ -72,7 +72,7 @@ export function PluginEnableDialog({
               <Button variant="outline" size="sm" onClick={onCancel}>
                 Cancel
               </Button>
-              <Button size="sm" disabled={busy} onClick={onConfirm}>
+              <Button size="sm" disabled={busy} onClick={onConfirm} variant="destructive">
                 {busy
                   ? "Enabling..."
                   : needsConfirmation
