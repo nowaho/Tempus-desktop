@@ -59,6 +59,7 @@ export function DbChangeSync() {
       onChangePauses,
     } = createDbChangeHandlers(queryClient);
 
+    const unsubscribeTransfer = window.electron.db.transfer.onChange(onChangeSession);
     const unsubscribeSessions =
       window.electron.db.sessions.onChange(onChangeSession);
     const unsubscribeActivities =
@@ -68,6 +69,7 @@ export function DbChangeSync() {
 
     return () => {
       unsubscribeSessions();
+      unsubscribeTransfer();
       unsubscribeActivities();
       unsubscribePauses?.();
     };

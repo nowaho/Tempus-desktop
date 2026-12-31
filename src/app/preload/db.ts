@@ -13,6 +13,17 @@ import type {
 } from "shared/types";
 
 export const dbApi: DbApi = {
+  transfer: {
+    export: includeSessions => ipcRenderer.invoke(DB_CHANNELS.transfer.export, includeSessions),
+    import: () => ipcRenderer.invoke(DB_CHANNELS.transfer.import),
+    onChange: callback => {
+      const channel = DB_CHANNELS.transfer.changed;
+      ipcRenderer.send(channel);
+      const listener = () => callback();
+      ipcRenderer.on(channel, listener);
+      return () => ipcRenderer.removeListener(channel, listener);
+    },
+  },
   activities: {
     getAll: (query?: ActivityListQuery) =>
       ipcRenderer.invoke(DB_CHANNELS.activities.getAll, query),

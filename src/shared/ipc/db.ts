@@ -13,6 +13,11 @@ import type {
 } from "shared/types";
 
 export const DB_CHANNELS = {
+  transfer: {
+    export: "db:transfer:export",
+    import: "db:transfer:import",
+    changed: "db:transfer:changed",
+  },
   activities: {
     getAll: "db:activities:getAll",
     getById: "db:activities:getById",
@@ -38,7 +43,14 @@ export const DB_CHANNELS = {
 export type DbChannel =
   (typeof DB_CHANNELS)[keyof typeof DB_CHANNELS][keyof (typeof DB_CHANNELS)[keyof typeof DB_CHANNELS]];
 
+type TransferResult = Promise<{ activities: number; sessions: number } | null>;
+
 export interface DbApi {
+  transfer: {
+    export: (includeSessions: boolean) => TransferResult;
+    import: () => TransferResult;
+    onChange: (callback: () => void) => () => void;
+  };
   activities: {
     getAll: (
       query?: ActivityListQuery,

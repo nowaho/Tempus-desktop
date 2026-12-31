@@ -1,0 +1,32 @@
+{
+  "format": "tempus-v1",
+  "activities": [
+    {
+      "id": "activity-1",
+      "name": "Reading",
+      "icon": "Activities",
+      "color": "#3B82F6",
+      "description": null,
+      "planned_minutes": 30,
+      "created_at": "2026-01-01T09:00:00.000Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-1",
+      "activity_id": "activity-1",
+      "title": "Chapter 1",
+      "description": null,
+      "started_at": 1767258000000,
+      "ended_at": 1767259800000
+    }
+  ],
+  "pauses": [
+    {
+      "id": "pause-1",
+      "session_id": "session-1",
+      "started_at": 1767258600000,
+      "ended_at": 1767258720000
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { DataPreference } from "@/widgets/DataPreference";
 import { Appearance } from "@/widgets/Appearance";
 import { FastStartPreference } from "@/widgets/FastStartPreference";
 import { SessionsPreference } from "@/widgets/SessionsPreference";
@@ -15,6 +16,7 @@ export interface SettingsChapterConfig {
 export const settingsChapters: readonly SettingsChapterConfig[] = [
   { id: "fast-start", title: "Fast start", Widget: FastStartPreference },
   { id: "sessions", title: "Sessions", Widget: SessionsPreference },
+  { id: "data", title: "Import & export", Widget: DataPreference },
   { id: "mini-timer", title: "Mini timer", Widget: TimerWindowSettings },
   { id: "appearance", title: "Appearance", Widget: Appearance },
   { id: "shortcuts", title: "Shortcuts", Widget: ShortcutSettings },
